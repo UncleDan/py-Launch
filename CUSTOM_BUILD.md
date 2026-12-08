@@ -1,0 +1,156 @@
+# Launcher personalizzato per un programma
+
+[English version](CUSTOM_BUILD.en.md)
+
+`build_custom.bat` crea il launcher di un singolo programma, come facevano i
+launcher winPenPack (per esempio `X-VideoLAN.exe`): lo stesso py-Launcher,
+compilato con **l'icona del programma**, il suo **splash** e il suo **INI**, e
+con le proprietà dell'exe prese dall'INI (`ProductVersion` = `Ini Rev N`).
+
+Il risultato è un pacchetto portatile con questa struttura:
+
+```
+py-VideoLAN.exe        launcher con l'icona del programma
+py-VideoLAN.ini        INI del programma
+Bin\VideoLAN\          il programma (solo se --with-bin, vedi sotto)
+User\VideoLAN\         impostazioni dell'utente (vuota)
+ReadMe\                release.txt, licenza del launcher, note del progetto
+```
+
+Requisiti: gli stessi di `build.bat` (Windows 10/11 a 64 bit, Python 3.14 a
+64 bit). Si lancia da `Documents\GitHub\py-Launcher`; i percorsi relativi
+valgono rispetto alla cartella da cui lo lanci.
+
+## 1. Preparare il programma in `Bin\<Nome>\`
+
+Il launcher cerca il programma in `Bin\<AppName>\` accanto a sé. Prima di tutto
+servono i file del programma in una cartella `…\Bin\<Nome>\`, per esempio
+`C:\py-PenPack-test\Bin\Zen\`. Il `<Nome>` diventa l'`AppName` e il nome del
+launcher (`py-Zen.exe`).
+
+### Caso A: il produttore distribuisce uno zip (esempio: Zen Browser)
+
+1. Scarica la versione zip (o "portable") dal sito del produttore.
+2. Estraila in `…\Bin\Zen\`. Controlla che `zen.exe` sia **direttamente** in
+   `Bin\Zen\` e non in una sottocartella creata dallo zip (`Bin\Zen\zen\zen.exe`):
+   in quel caso sposta il contenuto un livello più su.
+3. Vai al punto 2.
+
+### Caso B: c'è solo l'installer (esempio: Google Chrome)
+
+Serve ricavare i file senza installare. In ordine di comodità:
+
+1. **Aprire l'installer con [7-Zip](https://www.7-zip.org/)** (tasto destro →
+   7-Zip → Apri archivio). Molti installer sono archivi autoestraenti (7z, NSIS,
+   CAB). A volte dentro c'è un altro archivio da aprire a sua volta.
+   - **Chrome**: usa l'installer *offline* (Chrome "standalone" o "per
+     tutti gli utenti" dalla pagina enterprise di Google), non quello piccolo che
+     scarica da internet. Aperto con 7-Zip contiene di solito un archivio
+     `chrome.7z` con la cartella `Chrome-bin`: il contenuto di `Chrome-bin`
+     (`chrome.exe` e la cartella con il numero di versione) va in `Bin\Chrome\`.
+2. **Installer Inno Setup**: [innoextract](https://constexpr.org/innoextract/)
+   o innounp.
+3. **Pacchetti MSI**: installazione amministrativa, che estrae soltanto i file:
+   `msiexec /a programma.msi /qb TARGETDIR=C:\temp\programma`
+   (oppure [lessmsi](https://lessmsi.activescott.com/)).
+4. **Ultima risorsa** (come indicava wPP): installare il programma, copiare la
+   sua cartella (di solito in `C:\Program Files`) in `Bin\<Nome>\` e poi
+   disinstallarlo.
+
+Poi vai al punto 2.
+
+Nota: un programma installato può scrivere impostazioni nel registro o in
+`%AppData%`. Per renderlo davvero portatile l'INI dovrà spostarle (sezioni
+`[Environment]`, `[Functions]`, `[WriteToReg]`, `[RunAfter]`): conviene
+partire dall'INI winPenPack del programma, se esiste.
+
+## 2. Creare il progetto e il launcher
+
+```bat
+build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
+```
+
+Il BAT:
+
+1. crea la cartella progetto `..\py-Software\py-Zen\` (se `py-Software` è
+   accanto a `py-Launcher`, altrimenti `launchers\py-Zen\`):
+   ```
+   py-Zen.ini              bozza: AppName, PathToExe, [Version] dai dati dell'exe
+   graphics\x-icon.ico     icona principale dell'exe (estratta con py-IconExtract)
+   ```
+   La bozza parte dall'INI predefinito di X-Launcher, con le opzioni degli INI
+   winPenPack dei programmi: `Java=false`, `Debug=false`,
+   `HideShellWindow=false`, `MultipleIstances=false`, `ShowSplash=false`.
+2. compila `dist\custom\py-Zen.exe` e copia accanto `py-Zen.ini`;
+3. crea lo zip `dist\custom\py-Zen_<versione>_win64_rev1_launcher.zip`.
+
+Se il progetto esiste già non viene toccato: il BAT ricompila soltanto.
+
+## 3. Completare il progetto e ricompilare
+
+La bozza dell'INI funziona già, ma per rendere il programma portatile va
+completata come un INI winPenPack: profilo e cache in `$Home$`, variabili
+d'ambiente, file da sistemare, ecc. Poi:
+
+- compila `[Version]` e `[Group]` (`Soft.Author`, `Web`, **`License`**);
+- aumenta `Ini Revision` a ogni modifica pubblicata;
+- facoltativi, nella cartella progetto:
+  - `graphics\x-splash.jpg`: splash del programma (altrimenti quello standard);
+  - `files\x-default`: file copiato nella cartella temporanea all'avvio;
+  - `ReadMe\…`: note da aggiungere allo zip (per esempio `software_info_it.txt`).
+
+Per ricompilare basta indicare la cartella progetto:
+
+```bat
+build_custom.bat ..\py-Software\py-Zen\
+```
+
+## 4. Includere o no il programma (`Bin`)
+
+Lo zip contiene **solo il launcher** per impostazione predefinita (nome che
+finisce con `_launcher.zip`, cartella `Bin\<Nome>\` vuota e istruzioni in
+`ReadMe\release.txt`). Chi lo usa copia il programma in `Bin\<Nome>\`.
+
+Con `--with-bin` lo zip include anche il programma, come i pacchetti
+winPenPack:
+
+```bat
+build_custom.bat C:\py-PenPack-test\Bin\VideoLAN\vlc.exe --with-bin
+build_custom.bat ..\py-Software\py-VideoLAN\ --with-bin --bin C:\py-PenPack-test\Bin\VideoLAN
+```
+
+Partendo dall'exe la cartella del programma è nota; partendo dal progetto va
+indicata con `--bin`.
+
+**Usa `--with-bin` solo se la licenza permette di ridistribuire il programma.**
+
+| Programma | Licenza | `--with-bin` |
+|---|---|---|
+| VLC (VideoLAN) | GPL | sì (indica dove trovare il sorgente: `Web` nell'INI) |
+| Zen Browser | MPL 2.0 | sì |
+| Google Chrome | termini di servizio Google | **no**: solo launcher |
+| software commerciale | licenza del produttore | **no**, salvo permesso scritto |
+
+Se `[Group] License` è vuota, il BAT avvisa prima di includere il programma.
+Anche per l'open source vanno rispettati gli obblighi della licenza (testo della
+licenza, indicazione del sorgente).
+
+## Opzioni
+
+| Opzione | Effetto |
+|---|---|
+| `--name NOME` | `AppName` diverso dalla cartella sotto `Bin` |
+| `--icon N` | usa l'icona N dell'exe invece della 1 (vedi `py-IconExtract.exe`) |
+| `--projects DIR` | dove creare i progetti |
+| `--bin DIR` | cartella del programma da includere con `--with-bin` |
+| `--with-bin` | include il programma nello zip |
+| `--no-zip` | crea solo exe e INI |
+| `--out DIR` | cartella di uscita (predefinita `dist\custom`) |
+
+## Dove tenere i progetti
+
+I progetti vanno nel repository
+[py-Software](https://github.com/UncleDan/py-Software), clonato accanto a
+py-Launcher (`Documents\GitHub\py-Software`). Si versionano solo i file del
+progetto (INI, `graphics\`, `files\`, `ReadMe\`), **mai** il programma: `Bin\`
+resta fuori dal repository.
