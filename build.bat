@@ -31,6 +31,8 @@ set "EXENAME=py-Launcher"
 if not "%~2"=="" set "EXENAME=%~n2"
 
 set "PY=py -3.14"
+rem PY_BUILD_PYTHON: interprete alternativo (es. "python" nella GitHub Action)
+if defined PY_BUILD_PYTHON set "PY=%PY_BUILD_PYTHON%"
 %PY% -c "import sys" >nul 2>&1 || (
     echo [ERRORE] Python 3.14 non trovato ^(serve il launcher "py" di python.org^).
     exit /b 1
