@@ -1,0 +1,183 @@
+# release.yml by Daniele Lolli (UncleDan) feat. Claude AI - py-Launcher
+# Derivato da release.yml 1.3 di tabellone-baskin-eisi-pwa.
+#
+# Crea una release GitHub con lancio manuale (Actions → Release → Run workflow).
+# Regola:
+#   - titolo = primo titolo "# " del README (senza la versione finale, se c'è)
+#              + spazio + <prefisso><versione>      (es. "py-Launcher v1.0")
+#   - tag    = <prefisso><versione>                  (es. v1.0)
+#   - testo  = README dalla prima riga non vuota dopo il titolo, fino alla fine
+#   - allegato = py-Launcher_<versione>.zip, con lo stesso contenuto dello zip
+#                originale X-Launcher_1.5.4.zip adattato a py-Launcher
+#                (vedi tools/package_release.py)
+#
+# La versione deve coincidere con PY_LAUNCHER_VERSION in py_launcher.py e con
+# ProductVersion in version_info.txt, e CHANGELOG.md deve avere "## <versione>":
+# così l'exe e la release non possono avere versioni diverse.
+# Prima compila ed esegue i test (build.bat), poi crea la release: se la
+# compilazione fallisce non viene creato nessun tag.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: "Versione, senza prefisso (es. 1.0, 1.0.1, 1.1b2)"
+        required: true
+        type: string
+      ramo:
+        description: "Ramo o commit da cui creare la release"
+        required: false
+        default: "main"
+        type: string
+      readme:
+        description: "Percorso del README nel repository"
+        required: false
+        default: "README.md"
+        type: string
+      prefisso_tag:
+        description: "Prefisso del tag e del titolo"
+        required: false
+        default: "v"
+        type: string
+      prerelease:
+        description: "Segna come pre-release (automatico per aN, bN, RCN)"
+        required: false
+        default: false
+        type: boolean
+      bozza:
+        description: "Crea come bozza (non pubblicata)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest   # l'exe Windows si compila su Windows
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSIONE: ${{ inputs.versione }}
+      RAMO: ${{ inputs.ramo }}
+      README_PATH: ${{ inputs.readme }}
+      PREFISSO: ${{ inputs.prefisso_tag }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      BOZZA: ${{ inputs.bozza }}
+    steps:
+      - name: Checkout del ramo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ramo }}
+          fetch-depth: 1
+
+      - name: Python 3.14 a 64 bit
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          architecture: x64
+
+      - name: Titolo, tag e testo dal README
+        id: dati
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSIONE="$(printf '%s' "$VERSIONE" | tr -d '[:space:]')"
+          VERSIONE="${VERSIONE#"$PREFISSO"}"   # accetta anche "v1.0"
+          [ -n "$VERSIONE" ] || { echo "::error::Versione vuota"; exit 1; }
+          # X.Y[.Z[.W]] con eventuale suffisso aN, bN o RCN
+          [[ "$VERSIONE" =~ ^[0-9]+\.[0-9]+(\.[0-9]+){0,2}((a|b|RC)[0-9]+)?$ ]] \
+            || { echo "::error::Versione non conforme alla regola X.Y[.Z[.W]][aN|bN|RCN]: $VERSIONE"; exit 1; }
+          [[ "$VERSIONE" =~ (a|b|RC)[0-9]+$ ]] && PRERELEASE=true   # alpha, beta e RC sono sempre pre-release
+          [ -f "$README_PATH" ] || { echo "::error::README non trovato: $README_PATH (ramo $RAMO)"; exit 1; }
+
+          # la versione deve essere la stessa nel codice, nell'exe e nel changelog
+          V_PY="$(sed -n -E "s/^PY_LAUNCHER_VERSION = '([^']*)'.*/\1/p" py_launcher.py | tr -d '\r')"
+          V_EXE="$(sed -n -E "s/.*StringStruct\('ProductVersion', '([^']*)'\).*/\1/p" version_info.txt | tr -d '\r')"
+          [ "$V_PY" = "$VERSIONE" ] || { echo "::error::PY_LAUNCHER_VERSION in py_launcher.py è '$V_PY', non '$VERSIONE'"; exit 1; }
+          [ "$V_EXE" = "$VERSIONE" ] || { echo "::error::ProductVersion in version_info.txt è '$V_EXE', non '$VERSIONE'"; exit 1; }
+          grep -q -E "^## ${VERSIONE//./\\.}( |$)" CHANGELOG.md \
+            || { echo "::error::CHANGELOG.md non ha la sezione '## $VERSIONE'"; exit 1; }
+
+          TAG="${PREFISSO}${VERSIONE}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Il tag $TAG esiste già"; exit 1
+          fi
+
+          # riga del primo titolo "# " (non "## ")
+          RIGA_TITOLO="$(grep -n -m1 -E '^# ' "$README_PATH" | cut -d: -f1 || true)"
+          [ -n "$RIGA_TITOLO" ] || { echo "::error::Nessun titolo '# ' in $README_PATH"; exit 1; }
+          TITOLO="$(sed -n "${RIGA_TITOLO}p" "$README_PATH" | sed -E 's/^# +//; s/\r$//; s/[[:space:]]+$//')"
+          TITOLO="${TITOLO% "$VERSIONE"}"   # "py-Launcher 1.0" -> "py-Launcher"
+          NOME="$TITOLO $TAG"
+
+          # testo: dalla prima riga non vuota dopo il titolo fino alla fine
+          NOTE_FILE="$RUNNER_TEMP/note-release.md"
+          tail -n +"$((RIGA_TITOLO + 1))" "$README_PATH" \
+            | awk 'BEGIN{p=0} { if (!p && $0 ~ /^[[:space:]\r]*$/) next; p=1; print }' > "$NOTE_FILE"
+
+          {
+            echo "versione=$VERSIONE"
+            echo "prerelease=$PRERELEASE"
+            echo "tag=$TAG"
+            echo "nome=$NOME"
+            echo "note=$NOTE_FILE"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Release da creare"
+            echo "- **Titolo:** $NOME"
+            echo "- **Tag:** $TAG"
+            echo "- **Ramo:** $RAMO ($(git rev-parse --short HEAD))"
+            echo "- **Testo:** $README_PATH dalla riga $(( RIGA_TITOLO + 1 )) in poi (prima riga non vuota)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test e compilazione (build.bat)
+        shell: cmd
+        env:
+          PY_BUILD_PYTHON: python
+        run: call build.bat
+
+      - name: Zip di release
+        id: zip
+        shell: bash
+        env:
+          VERSIONE: ${{ steps.dati.outputs.versione }}
+        run: |
+          set -euo pipefail
+          ZIP="$(python tools/package_release.py "$VERSIONE" dist/py-Launcher.exe dist | tr -d '\r')"
+          [ -f "$ZIP" ] || { echo "::error::Zip non creato"; exit 1; }
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Contenuto di $(basename "$ZIP")"
+            echo '```'
+            python -c "import sys,zipfile; [print('%10d  %s' % (i.file_size, i.filename)) for i in zipfile.ZipFile(sys.argv[1]).infolist()]" "$ZIP"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Crea la release
+        shell: bash
+        env:
+          TAG: ${{ steps.dati.outputs.tag }}
+          NOME: ${{ steps.dati.outputs.nome }}
+          NOTE_FILE: ${{ steps.dati.outputs.note }}
+          PRERELEASE: ${{ steps.dati.outputs.prerelease }}
+          ZIP: ${{ steps.zip.outputs.zip }}
+        run: |
+          set -euo pipefail
+          OPZ=()
+          [ "$PRERELEASE" = "true" ] && OPZ+=(--prerelease)
+          [ "$BOZZA" = "true" ] && OPZ+=(--draft)
+          gh release create "$TAG" "$ZIP" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" \
+            --title "$NOME" \
+            --notes-file "$NOTE_FILE" \
+            "${OPZ[@]}"
+          echo "- **Release:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
