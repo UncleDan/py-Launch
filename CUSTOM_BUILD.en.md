@@ -94,12 +94,17 @@ The BAT:
    ```
    py-Zen.ini              draft: AppName, PathToExe, [Version] from the exe data
    graphics\x-icon.ico     main icon of the exe (extracted with py-IconExtract)
+   build.ini               build settings (see step 4), not distributed
    ```
    The draft starts from the X-Launcher default INI, with the options of the
    winPenPack program INIs: `Java=false`, `Debug=false`,
    `HideShellWindow=false`, `MultipleIstances=false`, `ShowSplash=false`.
 2. compiles `dist\custom\py-Zen.exe` and copies `py-Zen.ini` next to it;
-3. creates the zip `dist\custom\py-Zen_<version>_win64_rev1_launcher.zip`.
+3. creates the two zips in `dist\custom`, like wPP:
+   - the distribution `py-Zen_<version>_win64_rev1_launcher.zip`
+     (`…_rev1.zip` if it includes the program);
+   - the source `py-Zen_launcher_<py-Launcher version>_rev1.source.zip`
+     (see step 5).
 
 If the project already exists it is not touched: the BAT only recompiles.
 
@@ -125,19 +130,32 @@ build_custom.bat ..\py-Software\py-Zen\
 ## 4. Include the program or not (`Bin`)
 
 By default the zip contains **the launcher only** (name ending in
-`_launcher.zip`, empty `Bin\<Name>\` folder and instructions in
-`ReadMe\release.txt`). Users copy the program into `Bin\<Name>\`.
+`_launcher.zip`). `Bin\<Name>\` only holds the fixed file
+`py-PenPack_Bin_readme.txt`, which says to copy the program there; the exact
+path of the exe is in `ReadMe\release.txt`.
 
 With `--with-bin` the zip also contains the program, like the winPenPack
 packages:
 
 ```bat
 build_custom.bat C:\py-PenPack-test\Bin\VideoLAN\vlc.exe --with-bin
-build_custom.bat ..\py-Software\py-VideoLAN\ --with-bin --bin C:\py-PenPack-test\Bin\VideoLAN
+build_custom.bat ..\py-Software\py-VideoLAN\ --bin C:\py-PenPack-test\Bin\VideoLAN
 ```
 
-Starting from the exe the program folder is known; starting from the project
-it must be given with `--bin`.
+The choice is kept in the project, in `build.ini`:
+
+```ini
+[Build]
+; the zip includes the program
+WithBin=true
+; free icon and splash: included in the source too
+FreeGraphics=true
+```
+
+When the project is created `WithBin` is `true` if you used `--with-bin`;
+`FreeGraphics` starts as `false`. Starting from the exe the program folder is
+known; starting from the project it must be given with `--bin`. `--no-bin`
+makes a zip without the program even if `WithBin=true`.
 
 **Use `--with-bin` only if the licence allows redistributing the program.**
 
@@ -151,6 +169,25 @@ it must be given with `--bin`.
 If `[Group] License` is empty, the BAT warns before including the program.
 Open source licences have obligations too (licence text, source availability).
 
+## 5. Source zip
+
+Next to the distribution the BAT creates
+`py-<Name>_launcher_<py-Launcher version>_rev<N>.source.zip`, like the wPP
+`*.source.zip` files. With it and Python the launcher can be rebuilt:
+
+```
+py-<Name>\      the project (INI, build.ini, files\, ReadMe\, graphics\)
+py-Launcher\    the py-Launcher sources needed (build_custom.bat, …)
+ReadMe\         release.txt with the instructions
+```
+
+The program is never in it. Icon and splash are included only with
+`FreeGraphics=true`: the logo of a non-free program (for example Chrome) is
+usually a registered trademark and must not be redistributed. Without the icon,
+`release.txt` explains how to extract it from the program.
+
+Both zips are ready to publish as they are (GitHub, SourceForge, …).
+
 ## Options
 
 | Option | Effect |
@@ -159,7 +196,8 @@ Open source licences have obligations too (licence text, source availability).
 | `--icon N` | use icon N of the exe instead of 1 (see `py-IconExtract.exe`) |
 | `--projects DIR` | where to create projects |
 | `--bin DIR` | program folder to include with `--with-bin` |
-| `--with-bin` | include the program in the zip |
+| `--with-bin` | include the program in the zip (and, on creation, remember it in `build.ini`) |
+| `--no-bin` | do not include the program even if `build.ini` says `WithBin=true` |
 | `--no-zip` | create exe and INI only |
 | `--out DIR` | output folder (default `dist\custom`) |
 

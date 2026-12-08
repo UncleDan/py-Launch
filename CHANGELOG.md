@@ -10,7 +10,11 @@
   guida in `CUSTOM_BUILD.md`): da un eseguibile crea la cartella progetto
   `py-<Nome>` (INI e icona) e compila `py-<Nome>.exe` con icona, splash,
   `x-default` e proprietà dell'exe del programma, come i launcher wPP. Zip
-  con il solo launcher o, con `--with-bin`, anche con il programma.
+  con il solo launcher o, con `--with-bin`, anche con il programma. Senza
+  programma, `Bin\<Nome>\` contiene un txt fisso di istruzioni. Crea anche lo
+  zip dei sorgenti (`*.source.zip`: progetto e sorgenti di py-Launcher; icona e
+  splash solo se liberi). Le scelte del progetto stanno in `build.ini`
+  (`WithBin`, `FreeGraphics`).
 - Nuovo `tools\extract_mar.py`: estrae i pacchetti di aggiornamento completi
   Mozilla (`.mar`, per esempio `windows.mar` di Zen) per preparare `Bin\<Nome>`.
 - Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,

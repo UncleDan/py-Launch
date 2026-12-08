@@ -96,12 +96,17 @@ Il BAT:
    ```
    py-Zen.ini              bozza: AppName, PathToExe, [Version] dai dati dell'exe
    graphics\x-icon.ico     icona principale dell'exe (estratta con py-IconExtract)
+   build.ini               impostazioni di build (vedi punto 4), non distribuito
    ```
    La bozza parte dall'INI predefinito di X-Launcher, con le opzioni degli INI
    winPenPack dei programmi: `Java=false`, `Debug=false`,
    `HideShellWindow=false`, `MultipleIstances=false`, `ShowSplash=false`.
 2. compila `dist\custom\py-Zen.exe` e copia accanto `py-Zen.ini`;
-3. crea lo zip `dist\custom\py-Zen_<versione>_win64_rev1_launcher.zip`.
+3. crea in `dist\custom` i due zip, come wPP:
+   - la distribuzione `py-Zen_<versione>_win64_rev1_launcher.zip`
+     (`…_rev1.zip` se include il programma);
+   - i sorgenti `py-Zen_launcher_<versione py-Launcher>_rev1.source.zip`
+     (vedi punto 5).
 
 Se il progetto esiste già non viene toccato: il BAT ricompila soltanto.
 
@@ -127,19 +132,32 @@ build_custom.bat ..\py-Software\py-Zen\
 ## 4. Includere o no il programma (`Bin`)
 
 Lo zip contiene **solo il launcher** per impostazione predefinita (nome che
-finisce con `_launcher.zip`, cartella `Bin\<Nome>\` vuota e istruzioni in
-`ReadMe\release.txt`). Chi lo usa copia il programma in `Bin\<Nome>\`.
+finisce con `_launcher.zip`). In `Bin\<Nome>\` c'è solo il file fisso
+`py-PenPack_Bin_readme.txt`, che spiega di copiare lì il programma; il percorso
+esatto dell'exe è in `ReadMe\release.txt`.
 
 Con `--with-bin` lo zip include anche il programma, come i pacchetti
 winPenPack:
 
 ```bat
 build_custom.bat C:\py-PenPack-test\Bin\VideoLAN\vlc.exe --with-bin
-build_custom.bat ..\py-Software\py-VideoLAN\ --with-bin --bin C:\py-PenPack-test\Bin\VideoLAN
+build_custom.bat ..\py-Software\py-VideoLAN\ --bin C:\py-PenPack-test\Bin\VideoLAN
 ```
 
-Partendo dall'exe la cartella del programma è nota; partendo dal progetto va
-indicata con `--bin`.
+La scelta resta nel progetto, in `build.ini`:
+
+```ini
+[Build]
+; lo zip include il programma
+WithBin=true
+; icona e splash liberi: inclusi anche nei sorgenti
+FreeGraphics=true
+```
+
+Alla creazione del progetto `WithBin` vale `true` se hai usato `--with-bin`;
+`FreeGraphics` parte da `false`. Partendo dall'exe la cartella del programma è
+nota; partendo dal progetto va indicata con `--bin`. `--no-bin` crea uno zip
+senza programma anche se `WithBin=true`.
 
 **Usa `--with-bin` solo se la licenza permette di ridistribuire il programma.**
 
@@ -154,6 +172,25 @@ Se `[Group] License` è vuota, il BAT avvisa prima di includere il programma.
 Anche per l'open source vanno rispettati gli obblighi della licenza (testo della
 licenza, indicazione del sorgente).
 
+## 5. Zip dei sorgenti
+
+Accanto alla distribuzione il BAT crea
+`py-<Nome>_launcher_<versione py-Launcher>_rev<N>.source.zip`, come i
+`*.source.zip` di wPP. Con quello e Python si ricompila il launcher:
+
+```
+py-<Nome>\      il progetto (INI, build.ini, files\, ReadMe\, graphics\)
+py-Launcher\    i sorgenti di py-Launcher che servono (build_custom.bat, …)
+ReadMe\         release.txt con le istruzioni
+```
+
+Il programma non c'è mai. Icona e splash ci sono solo con `FreeGraphics=true`:
+il logo di un programma non libero (per esempio Chrome) di solito è un marchio
+registrato e non va ridistribuito. Senza icona, `release.txt` spiega come
+estrarla dal programma.
+
+I due zip sono pronti da pubblicare così come sono (GitHub, SourceForge, …).
+
 ## Opzioni
 
 | Opzione | Effetto |
@@ -162,7 +199,8 @@ licenza, indicazione del sorgente).
 | `--icon N` | usa l'icona N dell'exe invece della 1 (vedi `py-IconExtract.exe`) |
 | `--projects DIR` | dove creare i progetti |
 | `--bin DIR` | cartella del programma da includere con `--with-bin` |
-| `--with-bin` | include il programma nello zip |
+| `--with-bin` | include il programma nello zip (e alla creazione lo ricorda in `build.ini`) |
+| `--no-bin` | non include il programma anche se `build.ini` dice `WithBin=true` |
 | `--no-zip` | crea solo exe e INI |
 | `--out DIR` | cartella di uscita (predefinita `dist\custom`) |
 

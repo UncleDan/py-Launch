@@ -12,10 +12,17 @@ Con un eseguibile crea, se non esiste, la cartella progetto py-<AppName>:
     py-<AppName>\\graphics\\x-splash.jpg (facoltativo) splash del programma
     py-<AppName>\\files\\x-default       (facoltativo) file copiato in Temp all'avvio
     py-<AppName>\\ReadMe\\*              (facoltativo) note aggiunte allo zip
+    py-<AppName>\\build.ini             impostazioni di build (non distribuite):
+                                       WithBin, FreeGraphics
 
 poi compila il launcher con quell'icona, lo splash e x-default, e con le
 proprieta' dell'exe prese dall'INI (come wPP: "Ini Rev N"). Con una cartella
 progetto ricompila soltanto.
+
+Crea due zip, come wPP: la distribuzione (launcher, INI, User, ReadMe e Bin
+con il programma o con un txt di istruzioni) e i sorgenti (*.source.zip:
+progetto e sorgenti di py-Launcher per ricompilare; icona e splash solo se
+liberi, FreeGraphics=true in build.ini).
 
 Opzioni:
   --name NOME      AppName (predefinito: la cartella sotto Bin, altrimenti la
@@ -26,7 +33,9 @@ Opzioni:
   --bin DIR        cartella del programma da mettere in Bin\\<AppName> nello zip
                    (con un eseguibile e' la sua cartella sotto Bin)
   --with-bin       include il programma nello zip: SOLO se la licenza permette
-                   di ridistribuirlo (open source, freeware ridistribuibile)
+                   di ridistribuirlo (open source, freeware ridistribuibile);
+                   predefinito da WithBin in build.ini
+  --no-bin         non include il programma anche se build.ini dice WithBin=true
   --no-zip         crea solo exe e INI
   --no-compile     non compila (prepara solo il progetto e lo zip, per i test)
   --out DIR        cartella di uscita (predefinita dist\\custom)
@@ -61,6 +70,28 @@ DRAFT_OPTIONS = [
     ('Java', 'false'),
     ('Debug', 'false'),
 ]
+
+
+BUILD_INI = 'build.ini'
+BUILD_INI_TEXT = """\
+; Impostazioni di build_custom.bat per questo progetto (non distribuite)
+[Build]
+; true: lo zip di distribuzione include il programma in Bin\\<Nome>.
+; SOLO se la licenza permette di ridistribuirlo.
+WithBin={with_bin}
+; true: icona e splash sono liberi e vanno anche nello zip dei sorgenti.
+; false (per esempio loghi registrati): esclusi dai sorgenti.
+FreeGraphics=false
+"""
+
+# Sorgenti di py-Launcher messi nello zip dei sorgenti di un launcher
+# personalizzato: bastano (con Python) per ricompilarlo con build_custom.bat.
+LAUNCHER_SOURCES = [
+    'py_launcher.py', 'py_iconextract.py', 'build_custom.bat', 'requirements-build.txt',
+    'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
+    'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
+]
+BIN_README = 'py-PenPack_Bin_readme.txt'
 
 
 class BuildError(Exception):
@@ -162,7 +193,7 @@ def ini_header(app, info, today):
     return '\r\n'.join(lines).encode('mbcs', 'replace')
 
 
-def create_project(exe, projects, name=None, icon_index=1, today=None):
+def create_project(exe, projects, name=None, icon_index=1, today=None, with_bin=False):
     """Crea py-<AppName> da un eseguibile. Restituisce (cartella, cartella programma)."""
     exe = os.path.abspath(exe)
     if not os.path.isfile(exe):
@@ -205,6 +236,9 @@ def create_project(exe, projects, name=None, icon_index=1, today=None):
     # attivi): per un programma si parte dalle opzioni degli INI wPP reali.
     for key, val in DRAFT_OPTIONS:
         pl.IniWrite(ini, 'Options', key, val)
+    with open(os.path.join(project, BUILD_INI), 'wb') as f:
+        text = BUILD_INI_TEXT.format(with_bin='true' if with_bin else 'false')
+        f.write(text.replace('\n', '\r\n').encode('mbcs'))
     print('Progetto creato: "%s".' % project)
     return project, program_dir
 
@@ -234,6 +268,10 @@ def read_project(project):
         'xdefault': os.path.join(project, 'files', 'x-default'),
         'readme': os.path.join(project, 'ReadMe'),
     }
+    build_ini = os.path.join(project, BUILD_INI)
+    flag = lambda k: pl.IniRead(build_ini, 'Build', k, 'false').strip().lower() == 'true'  # noqa: E731
+    info['with_bin'] = flag('WithBin')
+    info['free_graphics'] = flag('FreeGraphics')
     if not os.path.isfile(info['icon']):
         info['icon'] = os.path.join(REPO, 'icon', 'default.ico')
     return info
@@ -353,6 +391,7 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today):
                 entries.append((prefix + f, os.path.join(base, f)))
     else:
         dirs.append('Bin/%s/' % app)
+        entries.append(('Bin/%s/%s' % (app, BIN_README), os.path.join(REPO, 'templates', 'bin_readme.txt')))
     if os.path.isdir(info['readme']):
         for f in sorted(os.listdir(info['readme'])):
             p = os.path.join(info['readme'], f)
@@ -361,14 +400,100 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today):
     entries.append(('ReadMe/py-Launcher_license.txt', os.path.join(REPO, 'LICENSE')))
 
     path = os.path.join(outdir, zip_name(info, with_bin))
+    write_zip(path, dirs, entries, {'ReadMe/release.txt': release_txt(info, with_bin, today)})
+    return path
+
+
+def write_zip(path, dirs, entries, texts):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for d in dirs:
             zi = zipfile.ZipInfo(d, datetime.datetime.now().timetuple()[:6])
             zi.external_attr = 0x10
             z.writestr(zi, b'')
-        z.writestr('ReadMe/release.txt', release_txt(info, with_bin, today))
+        for name, data in texts.items():
+            z.writestr(name, data)
         for name, src in entries:
             z.write(src, name)
+
+
+# --- Zip dei sorgenti (come i *.source.zip di wPP) ------------------------------
+
+def source_zip_name(info):
+    return '%s_launcher_%s_rev%s.source.zip' % (info['name'], pl.PY_LAUNCHER_VERSION, info['revision'])
+
+
+def is_graphics(rel):
+    return rel.replace('\\', '/').lower().startswith('graphics/')
+
+
+def source_release_txt(info, today):
+    name = info['name']
+    lines = [
+        '---------------------------------------------------------------------',
+        'py-PenPack Project - py-Software collection',
+        'https://github.com/UncleDan/py-Software',
+        '---------------------------------------------------------------------',
+        '',
+        '=====================================================================',
+        '%s - launcher source [rev %s]' % (name, info['revision']),
+        'Launcher: py-Launcher %s (GNU General Public License v2)' % pl.PY_LAUNCHER_VERSION,
+        'Released on: ' + today,
+        '=====================================================================',
+        '',
+        'IT',
+        'Sorgenti del launcher %s.exe: il progetto (%s\\) e i sorgenti di' % (name, name),
+        'py-Launcher (py-Launcher\\). Per ricompilarlo servono Windows 10/11 e',
+        'Python 3.14 a 64 bit:',
+        '  py-Launcher\\build_custom.bat %s\\' % name,
+        'Il programma non e\' incluso: vedi py-Launcher\\CUSTOM_BUILD.md.',
+    ]
+    if not info['free_graphics']:
+        lines += [
+            'Icona e splash del programma non sono inclusi perche\' non sono liberi:',
+            'estrai l\'icona dal programma con',
+            '  python py-Launcher\\py_iconextract.py <programma.exe>',
+            'e salvala in %s\\graphics\\x-icon.ico (senza, si usa l\'icona standard).' % name,
+        ]
+    lines += [
+        '',
+        'EN',
+        'Source of the %s.exe launcher: the project (%s\\) and the' % (name, name),
+        'py-Launcher source (py-Launcher\\). To rebuild it you need Windows 10/11',
+        'and 64-bit Python 3.14:',
+        '  py-Launcher\\build_custom.bat %s\\' % name,
+        'The program is not included: see py-Launcher\\CUSTOM_BUILD.en.md.',
+    ]
+    if not info['free_graphics']:
+        lines += [
+            'The program icon and splash are not included because they are not free:',
+            'extract the icon from the program with',
+            '  python py-Launcher\\py_iconextract.py <program.exe>',
+            'and save it as %s\\graphics\\x-icon.ico (otherwise the standard icon is used).' % name,
+        ]
+    lines.append('')
+    return '\r\n'.join(lines).encode('utf-8-sig')
+
+
+def make_source_zip(info, outdir, today):
+    name = info['name']
+    dirs, entries = ['%s/' % name, 'py-Launcher/', 'ReadMe/'], []
+    for base, subdirs, files in os.walk(info['project']):
+        subdirs[:] = sorted(d for d in subdirs if not d.startswith('.'))
+        rel = os.path.relpath(base, info['project'])
+        if rel != '.' and is_graphics(rel + '/') and not info['free_graphics']:
+            continue
+        prefix = name + '/' + ('' if rel == '.' else rel.replace('\\', '/') + '/')
+        if rel != '.':
+            dirs.append(prefix)
+        for f in sorted(files):
+            entries.append((prefix + f, os.path.join(base, f)))
+    for rel in LAUNCHER_SOURCES:
+        src = os.path.join(REPO, *rel.split('/'))
+        if not os.path.isfile(src):
+            raise BuildError('Sorgente di py-Launcher mancante: "%s".' % src)
+        entries.append(('py-Launcher/' + rel, src))
+    path = os.path.join(outdir, source_zip_name(info))
+    write_zip(path, dirs, entries, {'ReadMe/release.txt': source_release_txt(info, today)})
     return path
 
 
@@ -380,7 +505,7 @@ def run(args):
     program_dir = os.path.abspath(args.bin) if args.bin else None
     if os.path.isfile(target):
         project, found_dir = create_project(target, os.path.abspath(args.projects or default_projects_dir()),
-                                            args.name, args.icon, today)
+                                            args.name, args.icon, today, args.with_bin)
         program_dir = program_dir or found_dir
     elif os.path.isdir(target):
         project = target
@@ -399,10 +524,12 @@ def run(args):
     if not args.no_zip:
         if not os.path.isfile(exe):
             raise BuildError('Exe non trovato per lo zip: "%s".' % exe)
-        if args.with_bin and not info['license']:
+        with_bin = (args.with_bin or info['with_bin']) and not args.no_bin
+        if with_bin and not info['license']:
             print('Avviso: [Group] License e\' vuota: verificare che la licenza permetta '
                   'di ridistribuire il programma.')
-        print('Zip: "%s"' % make_zip(info, exe, outdir, args.with_bin, program_dir, today))
+        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today))
+        print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
 
 
@@ -414,7 +541,9 @@ def parse(argv):
     p.add_argument('--icon', type=int, default=1)
     p.add_argument('--projects')
     p.add_argument('--bin')
-    p.add_argument('--with-bin', action='store_true')
+    b = p.add_mutually_exclusive_group()
+    b.add_argument('--with-bin', action='store_true')
+    b.add_argument('--no-bin', action='store_true')
     p.add_argument('--no-zip', action='store_true')
     p.add_argument('--no-compile', action='store_true')
     p.add_argument('--out')

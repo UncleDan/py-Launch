@@ -77,6 +77,22 @@ class TestProject(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
 
+    def zips(self, source):
+        return [os.path.join(self.out, f) for f in os.listdir(self.out)
+                if f.endswith('.zip') and f.endswith('.source.zip') == source]
+
+    def dist_zip(self):
+        (z,) = self.zips(False)
+        return z
+
+    def source_zip(self):
+        (z,) = self.zips(True)
+        return z
+
+    def clear_out(self):
+        for f in os.listdir(self.out):
+            os.remove(os.path.join(self.out, f))
+
     def build(self, target, *extra):
         # --no-compile: l'exe del launcher e' simulato
         name = 'py-' + (extra[extra.index('--name') + 1] if '--name' in extra else 'TestApp')
@@ -99,6 +115,9 @@ class TestProject(unittest.TestCase):
         with open(os.path.join(proj, 'graphics', 'x-icon.ico'), 'rb') as f:
             self.assertEqual(f.read(), ie.extract_icons(self.exe)[0])
         self.assertTrue(os.path.isfile(os.path.join(self.out, 'py-TestApp.ini')))
+        build_ini = os.path.join(proj, 'build.ini')
+        self.assertEqual(pl.IniRead(build_ini, 'Build', 'WithBin', ''), 'false')
+        self.assertEqual(pl.IniRead(build_ini, 'Build', 'FreeGraphics', ''), 'false')
 
     def test_existing_project_untouched(self):
         self.build(self.exe)
@@ -109,13 +128,17 @@ class TestProject(unittest.TestCase):
 
     def test_zip_without_bin(self):
         self.build(self.exe)
-        z = os.path.join(self.out, [f for f in os.listdir(self.out) if f.endswith('.zip')][0])
+        z = self.dist_zip()
         self.assertTrue(z.endswith('_win64_rev1_launcher.zip'))
         names = zipfile.ZipFile(z).namelist()
         for n in ('py-TestApp.exe', 'py-TestApp.ini', 'User/TestApp/', 'Bin/TestApp/',
                   'ReadMe/release.txt', 'ReadMe/py-Launcher_license.txt'):
             self.assertIn(n, names)
-        self.assertFalse([n for n in names if n.startswith('Bin/TestApp/') and not n.endswith('/')])
+        # Bin vuota salvo il txt fisso con le istruzioni
+        self.assertEqual([n for n in names if n.startswith('Bin/TestApp/') and not n.endswith('/')],
+                         ['Bin/TestApp/' + cb.BIN_README])
+        with open(os.path.join(REPO, 'templates', 'bin_readme.txt'), 'rb') as f:
+            self.assertEqual(zipfile.ZipFile(z).read('Bin/TestApp/' + cb.BIN_README), f.read())
         release = zipfile.ZipFile(z).read('ReadMe/release.txt').decode('utf-8-sig')
         self.assertIn('Bin\\TestApp\\', release)
         self.assertIn('Bin\\TestApp\\sub\\app.exe', release)  # percorso esatto dell'exe
@@ -128,11 +151,57 @@ class TestProject(unittest.TestCase):
 
     def test_zip_with_bin(self):
         self.build(self.exe, '--with-bin')
-        z = os.path.join(self.out, [f for f in os.listdir(self.out) if f.endswith('.zip')][0])
+        z = self.dist_zip()
         self.assertFalse(z.endswith('_launcher.zip'))
         names = zipfile.ZipFile(z).namelist()
         self.assertIn('Bin/TestApp/sub/app.exe', names)
         self.assertIn('Bin/TestApp/sub/data.txt', names)
+        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)
+        ini = os.path.join(self.projects, 'py-TestApp', 'build.ini')
+        self.assertEqual(pl.IniRead(ini, 'Build', 'WithBin', ''), 'true')  # ricordato nel progetto
+
+    def test_with_bin_from_build_ini(self):
+        self.build(self.exe, '--with-bin')
+        proj = os.path.join(self.projects, 'py-TestApp')
+        bindir = os.path.dirname(self.app_dir)
+        self.clear_out()
+        self.assertEqual(self.build(proj, '--bin', bindir), 0)  # WithBin=true dal build.ini
+        self.assertIn('Bin/TestApp/sub/app.exe', zipfile.ZipFile(self.dist_zip()).namelist())
+        self.clear_out()
+        self.assertEqual(self.build(proj, '--no-bin'), 0)
+        self.assertTrue(self.dist_zip().endswith('_launcher.zip'))
+        self.assertEqual(self.build(proj), 1)  # WithBin=true ma manca --bin
+
+    def test_source_zip(self):
+        self.build(self.exe)
+        proj = os.path.join(self.projects, 'py-TestApp')
+        os.makedirs(os.path.join(proj, 'files'))
+        write(os.path.join(proj, 'files', 'x-default'), b'prefs')
+        write(os.path.join(proj, 'graphics', 'x-splash.jpg'), b'jpg')
+        self.clear_out()
+        self.build(proj)
+        z = self.source_zip()
+        self.assertEqual(os.path.basename(z), 'py-TestApp_launcher_%s_rev1.source.zip' % pl.PY_LAUNCHER_VERSION)
+        names = zipfile.ZipFile(z).namelist()
+        for n in ('py-TestApp/py-TestApp.ini', 'py-TestApp/build.ini', 'py-TestApp/files/x-default',
+                  'ReadMe/release.txt', 'py-Launcher/py_launcher.py', 'py-Launcher/build_custom.bat',
+                  'py-Launcher/tools/custom_build.py', 'py-Launcher/templates/bin_readme.txt'):
+            self.assertIn(n, names)
+        # FreeGraphics=false: icona e splash esclusi, con le istruzioni
+        self.assertFalse([n for n in names if 'graphics' in n])
+        self.assertIn('x-icon.ico', zipfile.ZipFile(z).read('ReadMe/release.txt').decode('utf-8-sig'))
+        self.assertFalse([n for n in names if n.startswith('Bin/') or n.endswith('.exe')])
+        # FreeGraphics=true: inclusi
+        pl.IniWrite(os.path.join(proj, 'build.ini'), 'Build', 'FreeGraphics', 'true')
+        self.clear_out()
+        self.build(proj)
+        names = zipfile.ZipFile(self.source_zip()).namelist()
+        self.assertIn('py-TestApp/graphics/x-icon.ico', names)
+        self.assertIn('py-TestApp/graphics/x-splash.jpg', names)
+
+    def test_launcher_sources_exist(self):
+        for rel in cb.LAUNCHER_SOURCES:
+            self.assertTrue(os.path.isfile(os.path.join(REPO, *rel.split('/'))), rel)
 
     def test_rebuild_from_project_folder(self):
         self.build(self.exe)
@@ -143,7 +212,7 @@ class TestProject(unittest.TestCase):
         for f in os.listdir(self.out):
             os.remove(os.path.join(self.out, f))
         self.assertEqual(self.build(proj), 0)
-        z = os.path.join(self.out, [f for f in os.listdir(self.out) if f.endswith('.zip')][0])
+        z = self.dist_zip()
         self.assertIn('ReadMe/software_info_it.txt', zipfile.ZipFile(z).namelist())
         # --with-bin da progetto senza --bin: errore chiaro
         self.assertEqual(self.build(proj, '--with-bin'), 1)
