@@ -228,6 +228,7 @@ def read_project(project):
         'revision': get('Version', 'Ini Revision') or '1',
         'web': get('Version', 'Web'),
         'license': get('Group', 'License'),
+        'path_to_exe': get('FileToRun', 'PathToExe'),
         'icon': os.path.join(project, 'graphics', 'x-icon.ico'),
         'splash': os.path.join(project, 'graphics', 'x-splash.jpg'),
         'xdefault': os.path.join(project, 'files', 'x-default'),
@@ -282,6 +283,15 @@ def compile_launcher(info, outdir):
 
 # --- Zip come gli X-Software di wPP --------------------------------------------
 
+def exe_in_bin(info):
+    """Percorso dell'exe nel pacchetto (Bin\\<App>\\...), se PathToExe lo indica."""
+    exe = info.get('path_to_exe', '')
+    prefix = '$bin$\\$appname$\\'
+    if exe.lower().startswith(prefix) and len(exe) > len(prefix):
+        return 'Bin\\%s\\%s' % (info['app'], exe[len(prefix):])
+    return ''
+
+
 def release_txt(info, with_bin, today):
     title = '%s %s [rev %s]' % (info['name'], info['soft_version'], info['revision'])
     lines = [
@@ -302,13 +312,16 @@ def release_txt(info, with_bin, today):
         '',
     ]
     if not with_bin:
+        exe = exe_in_bin(info)
         lines += [
             'Questo pacchetto contiene solo il launcher: copiare il programma in',
             '  Bin\\%s\\' % info['app'],
+        ] + (['in modo che ci sia', '  ' + exe] if exe else []) + [
             'e avviarlo con %s.exe.' % info['name'],
             '',
             'This package contains the launcher only: copy the program into',
             '  Bin\\%s\\' % info['app'],
+        ] + (['so that there is', '  ' + exe] if exe else []) + [
             'and start it with %s.exe.' % info['name'],
             '',
         ]

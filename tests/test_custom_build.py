@@ -118,6 +118,13 @@ class TestProject(unittest.TestCase):
         self.assertFalse([n for n in names if n.startswith('Bin/TestApp/') and not n.endswith('/')])
         release = zipfile.ZipFile(z).read('ReadMe/release.txt').decode('utf-8-sig')
         self.assertIn('Bin\\TestApp\\', release)
+        self.assertIn('Bin\\TestApp\\sub\\app.exe', release)  # percorso esatto dell'exe
+
+    def test_exe_in_bin(self):
+        info = {'app': 'Chrome', 'path_to_exe': r'$Bin$\$AppName$\Application\chrome.exe'}
+        self.assertEqual(cb.exe_in_bin(info), r'Bin\Chrome\Application\chrome.exe')
+        info['path_to_exe'] = r'$Java$\bin\javaw.exe'
+        self.assertEqual(cb.exe_in_bin(info), '')
 
     def test_zip_with_bin(self):
         self.build(self.exe, '--with-bin')

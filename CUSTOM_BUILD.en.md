@@ -47,7 +47,10 @@ You need the files without installing. In order of convenience:
      users" from Google's enterprise page), not the small one that downloads
      from the internet. Opened with 7-Zip it usually contains a `chrome.7z`
      archive with a `Chrome-bin` folder: the content of `Chrome-bin`
-     (`chrome.exe` and the version-numbered folder) goes into `Bin\Chrome\`.
+     (`chrome.exe` and the version-numbered folder) goes into
+     `Bin\Chrome\Application\`, like the `Application` folder of an installed
+     Chrome (the `py-Chrome` project in py-Software expects
+     `Bin\Chrome\Application\chrome.exe`).
 2. **Inno Setup installers**: [innoextract](https://constexpr.org/innoextract/)
    or innounp.
 3. **MSI packages**: administrative install, which only extracts the files:

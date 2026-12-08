@@ -47,7 +47,10 @@ Serve ricavare i file senza installare. In ordine di comodità:
      tutti gli utenti" dalla pagina enterprise di Google), non quello piccolo che
      scarica da internet. Aperto con 7-Zip contiene di solito un archivio
      `chrome.7z` con la cartella `Chrome-bin`: il contenuto di `Chrome-bin`
-     (`chrome.exe` e la cartella con il numero di versione) va in `Bin\Chrome\`.
+     (`chrome.exe` e la cartella con il numero di versione) va in
+     `Bin\Chrome\Application\`, come la cartella `Application` di Chrome
+     installato (il progetto `py-Chrome` di py-Software si aspetta
+     `Bin\Chrome\Application\chrome.exe`).
 2. **Installer Inno Setup**: [innoextract](https://constexpr.org/innoextract/)
    o innounp.
 3. **Pacchetti MSI**: installazione amministrativa, che estrae soltanto i file:
