@@ -1,0 +1,143 @@
+# py-Launcher 1.0
+
+**The [py-PenPack](https://github.com/UncleDan/py-PenPack) launcher** —
+*The Universal Launcher!* Python clone of X-Launcher 1.5.4.
+
+> **"Vibe coded" project**: the code was written with the help of an AI
+> (Claude), starting from the original AutoIt sources and checked with
+> automated tests. It is not an official product of the original winPenPack
+> project.
+
+> **"Bytecoded" project**: the distributed executable contains **only Python
+> bytecode** (`.pyc`), not the source. `build.bat` compiles `py_launcher.py`
+> with PyInstaller into a single monolithic `.exe` that bundles the Python
+> interpreter and the program's bytecode.
+
+[Versione italiana](README.md)
+
+## What it is
+
+py-Launcher is the py-PenPack launcher. It makes a Windows program portable:
+before starting it, it prepares folders, files, environment variables and
+registry keys; it then runs the program and cleans everything up when it
+closes.
+
+It is a Python rewrite of X-Launcher, the launcher of the original
+winPenPack project, and must **behave like the original**:
+
+- the same files written (logs, INI, `.reg`, temporary files, `.dbg`);
+- the same file, folder and registry operations;
+- the same environment variables and the same command line passed to the
+  program;
+- the same exit codes and the same message texts.
+
+Bugs in the original that change observable behaviour were **kept on
+purpose**. They are marked `FEDELTA'` in the source.
+
+## Usage
+
+1. Rename the executable after the program, e.g. `py-Firefox.exe`
+   (`X-Firefox.exe` also works).
+2. Put it next to its INI file.
+3. Run it.
+
+The INI lookup order is:
+
+1. `PYCONFIG` environment variable;
+2. `XCONFIG` environment variable;
+3. `py-Name.ini`;
+4. `X-Name.ini`;
+5. otherwise `<exe name>.ini` is created with the default options.
+
+Prefixes are case-insensitive. The first argument can also select an INI:
+`--py-launcher-config=file.ini` or `--x-launcher-config=file.ini`. The global
+configuration is `py-Launcher.cfg`, or `X-Launcher.cfg` if that is missing.
+
+The INI syntax is **identical** to X-Launcher 1.5.4.
+
+Exit codes:
+
+| Code | Meaning |
+|---|---|
+| 0 | normal run |
+| 1 | missing INI (created) / `--…-config` without `=` / fatal "AutoIt Error" |
+| 2 | `PathToExe` not found |
+| 3 | previous instance still closing, or `[FirstRunOperations]` error |
+| 4 | already running with `MultipleIstances=false` |
+| 10 | `..\` path going above the root |
+
+## Compatibility
+
+py-Launcher runs on **64-bit Windows 10 and Windows 11**. The executable is
+64-bit.
+
+Not supported:
+
+- Windows 7, 8 and 8.1: Python 3.14 does not run on them;
+- 32-bit Windows.
+
+### Differences due to 64 bit
+
+X-Launcher was a 32-bit program; py-Launcher is 64-bit, so it sees the system
+differently in three cases:
+
+- **Java**: the registry lookup finds 64-bit Java installed on the PC. The
+  original only found 32-bit Java.
+- **`[WriteToReg]` on `HKLM\Software`**: keys go to `HKLM\Software`, not to
+  `HKLM\Software\Wow6432Node`. Keys in `HKCU`, the most common case, are
+  unaffected.
+- **System folders**: `%ProgramFiles%` is `C:\Program Files`, not
+  `C:\Program Files (x86)`, also in the environment passed to the program
+  (`ProgramFiles`, `CommonProgramFiles`, `PROCESSOR_ARCHITECTURE`; verified
+  with Zen Browser). Programs in `System32`, such as `reg.exe`, are
+  the 64-bit ones, not the 32-bit copies in `SysWOW64`.
+
+### Messages
+
+Messages mention **py-PenPack** instead of winPenPack: the notification
+balloon ("Software made portable with py-PenPack Technology", linking to
+https://github.com/UncleDan/py-PenPack) and the "py-PenPack Java Installer"
+title.
+
+## What about Java?
+
+Java is **not needed by the launcher**, which is written in Python. It is
+needed by the **portable Java programs** that py-Launcher starts
+(`PathToExe=$Java$\bin\javaw.exe`). `_JavaCheck` picks the newest JRE, either
+the one installed on the PC or the one in the package (`$Lib$\Java`), and
+exposes it as `$Java$`.
+
+The **automatic Java download (JavaGet) is disabled**. The original downloaded
+the setup from an address of the original project's site that is no longer online, and that setup
+format (based on `unpack200`) no longer exists. When Java is missing, a
+warning is shown and the JRE has to be copied manually into `$Lib$\Java`.
+Installing from a setup already in `$Lib$\Java\setup` is still supported.
+
+## Build
+
+Requirements: 64-bit Windows 10 or 11 and 64-bit Python 3.14 with the `py`
+launcher, both from python.org.
+
+```bat
+build.bat                      :: default icon       icon\default.ico
+build.bat pen                  :: alternative icon   alternative-icons\pen.ico
+build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
+```
+
+The BAT:
+
+1. checks that Python 3.14 is 64-bit, and stops otherwise;
+2. creates a virtual environment `.venv-build`;
+3. installs PyInstaller;
+4. runs the tests and stops if they fail;
+5. produces a single `--onefile --windowed` executable.
+
+## Credits and licence
+
+py-Launcher is released under the **GNU General Public License v2**
+([LICENSE](LICENSE)), the same licence as X-Launcher. All credit for the
+original project goes to its authors: see [CREDITS.md](CREDITS.md).
+
+"winPenPack" and "X-Launcher" are trademarks of their respective owners.
+py-Launcher is an independent clone and is not affiliated with the winPenPack
+project.
