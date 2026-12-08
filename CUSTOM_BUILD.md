@@ -62,6 +62,22 @@ Serve ricavare i file senza installare. In ordine di comodità:
 
 Poi vai al punto 2.
 
+### Caso C: pacchetto di aggiornamento Mozilla `.mar` (esempio: Zen Browser)
+
+I browser derivati da Firefox (Zen, Firefox, LibreWolf, …) pubblicano anche il
+pacchetto di aggiornamento completo, per esempio `windows.mar` tra i file della
+release di Zen su GitHub. Contiene tutti i file del programma, senza i residui
+di installazione e aggiornamento che ci sono di solito in una cartella già
+installata. 7-Zip non lo apre: usa `tools\extract_mar.py`, che lo estrae e
+decomprime i file:
+
+```bat
+python tools\extract_mar.py windows.mar C:\py-PenPack-test\Bin\Zen
+```
+
+`--list` elenca i file senza estrarli. Lo script non verifica la firma del
+pacchetto: scaricalo solo dalla pagina ufficiale. Poi vai al punto 2.
+
 Nota: un programma installato può scrivere impostazioni nel registro o in
 `%AppData%`. Per renderlo davvero portatile l'INI dovrà spostarle (sezioni
 `[Environment]`, `[Functions]`, `[WriteToReg]`, `[RunAfter]`): conviene
