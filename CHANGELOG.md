@@ -1,6 +1,6 @@
 # Changelog
 
-## In sviluppo
+## 1.1 (2026-12-08)
 
 - Nuovo **py-IconExtract** (`py_iconextract.py`, `build_iconextract.bat`):
   estrae tutte le icone di un eseguibile in
