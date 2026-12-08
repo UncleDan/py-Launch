@@ -92,6 +92,7 @@ LAUNCHER_SOURCES = [
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
 BIN_README = 'py-PenPack_Bin_readme.txt'
+DOWNLOADS = 'https://sourceforge.net/projects/py-penpack/files/'
 
 
 class BuildError(Exception):
@@ -336,6 +337,7 @@ def release_txt(info, with_bin, today):
         '---------------------------------------------------------------------',
         'py-PenPack Project - py-Software collection',
         'https://github.com/UncleDan/py-Software',
+        DOWNLOADS,
         '---------------------------------------------------------------------',
         '',
         '=====================================================================',
@@ -432,6 +434,7 @@ def source_release_txt(info, today):
         '---------------------------------------------------------------------',
         'py-PenPack Project - py-Software collection',
         'https://github.com/UncleDan/py-Software',
+        DOWNLOADS,
         '---------------------------------------------------------------------',
         '',
         '=====================================================================',

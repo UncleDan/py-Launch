@@ -186,7 +186,9 @@ The program is never in it. Icon and splash are included only with
 usually a registered trademark and must not be redistributed. Without the icon,
 `release.txt` explains how to extract it from the program.
 
-Both zips are ready to publish as they are (GitHub, SourceForge, …).
+Both zips are ready to publish as they are: the py-PenPack packages go to
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/), one folder
+per program (see below).
 
 ## Options
 
@@ -207,3 +209,17 @@ Projects belong in the [py-Software](https://github.com/UncleDan/py-Software)
 repository, cloned next to py-Launcher (`Documents\GitHub\py-Software`). Only
 the project files are versioned (INI, `graphics\`, `files\`, `ReadMe\`),
 **never** the program: `Bin\` stays out of the repository.
+
+## Where to publish the packages
+
+| What | Where |
+|---|---|
+| py-Launcher sources | GitHub, [py-Launcher](https://github.com/UncleDan/py-Launcher) |
+| program projects | GitHub, [py-Software](https://github.com/UncleDan/py-Software) |
+| compiled py-Launcher | GitHub, [py-Launcher releases](https://github.com/UncleDan/py-Launcher/releases) |
+| distribution and source zips of the launchers | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
+
+On SourceForge, one folder per program (for example `py-VideoLAN/`) holding
+the two zips of each revision. The file
+[sourceforge/README.md](sourceforge/README.md) is the README to upload to the
+root of the SourceForge project files.

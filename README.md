@@ -14,6 +14,13 @@
 
 [English version](README.en.md)
 
+**Download:** py-Launcher dalle
+[release di GitHub](https://github.com/UncleDan/py-Launcher/releases); i
+launcher pronti dei programmi (py-VideoLAN, py-Zen, …) su
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/). I sorgenti
+restano su GitHub: py-Launcher qui, i progetti dei programmi in
+[py-Software](https://github.com/UncleDan/py-Software).
+
 ---
 
 ## Cos'è
@@ -185,6 +192,8 @@ build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
 
 Come procurarsi i file del programma (zip o installer), completare il progetto
 e quando si può includere il programma: vedi [CUSTOM_BUILD.md](CUSTOM_BUILD.md).
+I pacchetti pronti si scaricano da
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/).
 
 ## Differenze volute rispetto all'originale
 

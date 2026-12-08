@@ -189,7 +189,9 @@ il logo di un programma non libero (per esempio Chrome) di solito è un marchio
 registrato e non va ridistribuito. Senza icona, `release.txt` spiega come
 estrarla dal programma.
 
-I due zip sono pronti da pubblicare così come sono (GitHub, SourceForge, …).
+I due zip sono pronti da pubblicare così come sono: i pacchetti di py-PenPack
+vanno su [SourceForge](https://sourceforge.net/projects/py-penpack/files/), in
+una cartella per programma (vedi sotto).
 
 ## Opzioni
 
@@ -211,3 +213,17 @@ I progetti vanno nel repository
 py-Launcher (`Documents\GitHub\py-Software`). Si versionano solo i file del
 progetto (INI, `graphics\`, `files\`, `ReadMe\`), **mai** il programma: `Bin\`
 resta fuori dal repository.
+
+## Dove pubblicare i pacchetti
+
+| Cosa | Dove |
+|---|---|
+| sorgenti di py-Launcher | GitHub, [py-Launcher](https://github.com/UncleDan/py-Launcher) |
+| progetti dei programmi | GitHub, [py-Software](https://github.com/UncleDan/py-Software) |
+| py-Launcher compilato | GitHub, [release di py-Launcher](https://github.com/UncleDan/py-Launcher/releases) |
+| zip di distribuzione e dei sorgenti dei launcher | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
+
+Su SourceForge una cartella per programma (per esempio `py-VideoLAN/`), con i
+due zip di ogni revisione. Il file
+[sourceforge/README.md](sourceforge/README.md) è il README da caricare nella
+radice dei file del progetto SourceForge.
