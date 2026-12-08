@@ -82,12 +82,16 @@ WithBin={with_bin}
 ; true: icona e splash sono liberi e vanno anche nello zip dei sorgenti.
 ; false (per esempio loghi registrati): esclusi dai sorgenti.
 FreeGraphics=false
+; true: programma Mozilla scaricato al primo avvio; lo zip include
+; Lib\\Mozilla\\<Nome>\\build_mozilla.exe (vedi [FirstRunOperations] nell'INI).
+BuildMozilla=false
 """
+BUILD_MOZILLA = 'build_mozilla'
 
 # Sorgenti di py-Launcher messi nello zip dei sorgenti di un launcher
 # personalizzato: bastano (con Python) per ricompilarlo con build_custom.bat.
 LAUNCHER_SOURCES = [
-    'py_launcher.py', 'py_iconextract.py', 'build_custom.bat', 'requirements-build.txt',
+    'py_launcher.py', 'py_iconextract.py', 'build_mozilla.py', 'build_custom.bat', 'requirements-build.txt',
     'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
@@ -273,6 +277,7 @@ def read_project(project):
     flag = lambda k: pl.IniRead(build_ini, 'Build', k, 'false').strip().lower() == 'true'  # noqa: E731
     info['with_bin'] = flag('WithBin')
     info['free_graphics'] = flag('FreeGraphics')
+    info['build_mozilla'] = flag('BuildMozilla')
     if not os.path.isfile(info['icon']):
         info['icon'] = os.path.join(REPO, 'icon', 'default.ico')
     return info
@@ -281,18 +286,23 @@ def read_project(project):
 # --- Compilazione -------------------------------------------------------------
 
 def version_file_text(info):
-    v = [int(x) for x in clean_version(pl.PY_LAUNCHER_VERSION).split('.') if x.isdigit()]
+    return version_resource(info['name'], 'py-PenPack %s Launcher' % info['name'],
+                            'py-PenPack ' + info['name'], 'Ini Rev ' + info['revision'], pl.PY_LAUNCHER_VERSION)
+
+
+def version_resource(name, description, product, product_version, file_version):
+    v = [int(x) for x in clean_version(file_version).split('.') if x.isdigit()]
     v = (v + [0, 0, 0, 0])[:4]
     s = lambda t: t.replace('\\', '\\\\').replace("'", "\\'")  # noqa: E731
     fields = [
         ('CompanyName', 'py-PenPack'),
-        ('FileDescription', 'py-PenPack %s Launcher' % info['name']),
+        ('FileDescription', description),
         ('FileVersion', '%d.%d.%d.%d' % tuple(v)),
-        ('InternalName', info['name']),
+        ('InternalName', name),
         ('LegalCopyright', 'GNU General Public License v2'),
-        ('OriginalFilename', info['name'] + '.exe'),
-        ('ProductName', 'py-PenPack ' + info['name']),
-        ('ProductVersion', 'Ini Rev ' + info['revision']),
+        ('OriginalFilename', name + '.exe'),
+        ('ProductName', product),
+        ('ProductVersion', product_version),
         ('Comments', 'py-Launcher %s - https://github.com/UncleDan/py-Launcher' % pl.PY_LAUNCHER_VERSION),
     ]
     rows = ',\n'.join("        StringStruct('%s', '%s')" % (k, s(val)) for k, val in fields)
@@ -318,6 +328,32 @@ def compile_launcher(info, outdir):
     print('Compilazione di %s.exe...' % info['name'])
     if subprocess.run(cmd).returncode != 0:
         raise BuildError('Compilazione non riuscita.')
+
+
+def build_mozilla_exe(compile_ok=True):
+    """dist\\tools\\build_mozilla.exe, compilato (console) se manca o e' piu'
+    vecchio del sorgente."""
+    src = os.path.join(REPO, BUILD_MOZILLA + '.py')
+    outdir = os.path.join(REPO, 'dist', 'tools')
+    exe = os.path.join(outdir, BUILD_MOZILLA + '.exe')
+    if os.path.isfile(exe) and os.path.getmtime(exe) >= os.path.getmtime(src):
+        return exe
+    if not compile_ok:
+        raise BuildError('Manca "%s" (compilazione disattivata).' % exe)
+    import build_mozilla as bm
+    work = os.path.join(REPO, 'build', 'tools', BUILD_MOZILLA)
+    os.makedirs(work, exist_ok=True)
+    vfile = os.path.join(work, 'version_info.txt')
+    with open(vfile, 'w', encoding='utf-8') as f:
+        f.write(version_resource(BUILD_MOZILLA, 'py-PenPack build_mozilla - prepara un programma Mozilla',
+                                 'py-PenPack build_mozilla', bm.VERSION, bm.VERSION))
+    cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console', '--noupx',
+           '--name', BUILD_MOZILLA, '--icon', os.path.join(REPO, 'icon', 'default.ico'), '--version-file', vfile,
+           '--distpath', outdir, '--workpath', work, '--specpath', work, src]
+    print('Compilazione di %s.exe...' % BUILD_MOZILLA)
+    if subprocess.run(cmd).returncode != 0:
+        raise BuildError('Compilazione di %s non riuscita.' % BUILD_MOZILLA)
+    return exe
 
 
 # --- Zip come gli X-Software di wPP --------------------------------------------
@@ -351,7 +387,20 @@ def release_txt(info, with_bin, today):
         '=====================================================================',
         '',
     ]
-    if not with_bin:
+    if not with_bin and info.get('build_mozilla'):
+        lines += [
+            'Il programma non e\' incluso: al primo avvio %s.exe lo scarica dal' % info['name'],
+            'sito ufficiale di Mozilla (Lib\\Mozilla\\%s\\build_mozilla.exe), ne' % info['app'],
+            'verifica la firma digitale e ne estrae i file in Bin\\%s\\.' % info['app'],
+            'Serve una connessione a internet solo la prima volta.',
+            '',
+            'The program is not included: on first start %s.exe downloads it' % info['name'],
+            'from the official Mozilla site (Lib\\Mozilla\\%s\\build_mozilla.exe),' % info['app'],
+            'checks its digital signature and extracts it into Bin\\%s\\.' % info['app'],
+            'An internet connection is needed only the first time.',
+            '',
+        ]
+    elif not with_bin:
         exe = exe_in_bin(info)
         lines += [
             'Questo pacchetto contiene solo il launcher: copiare il programma in',
@@ -378,10 +427,13 @@ def zip_name(info, with_bin):
     return '_'.join(parts) + '.zip'
 
 
-def make_zip(info, exe, outdir, with_bin, program_dir, today):
+def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
     app = info['app']
     entries = [(info['name'] + '.exe', exe), (info['name'] + '.ini', info['ini'])]
     dirs = ['User/%s/' % app, 'ReadMe/']
+    if tool_exe:  # programma scaricato al primo avvio, come i pacchetti Mozilla di wPP
+        dirs += ['Lib/', 'Lib/Mozilla/', 'Lib/Mozilla/%s/' % app]
+        entries.append(('Lib/Mozilla/%s/%s.exe' % (app, BUILD_MOZILLA), tool_exe))
     if with_bin:
         if not program_dir or not os.path.isdir(program_dir):
             raise BuildError('Per --with-bin serve la cartella del programma (--bin): "%s".' % program_dir)
@@ -393,7 +445,8 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today):
                 entries.append((prefix + f, os.path.join(base, f)))
     else:
         dirs.append('Bin/%s/' % app)
-        entries.append(('Bin/%s/%s' % (app, BIN_README), os.path.join(REPO, 'templates', 'bin_readme.txt')))
+        if not tool_exe:
+            entries.append(('Bin/%s/%s' % (app, BIN_README), os.path.join(REPO, 'templates', 'bin_readme.txt')))
     if os.path.isdir(info['readme']):
         for f in sorted(os.listdir(info['readme'])):
             p = os.path.join(info['readme'], f)
@@ -531,7 +584,8 @@ def run(args):
         if with_bin and not info['license']:
             print('Avviso: [Group] License e\' vuota: verificare che la licenza permetta '
                   'di ridistribuire il programma.')
-        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today))
+        tool = build_mozilla_exe(not args.no_compile) if info['build_mozilla'] else None
+        print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool))
         print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
 

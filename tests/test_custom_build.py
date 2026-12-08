@@ -199,6 +199,27 @@ class TestProject(unittest.TestCase):
         self.assertIn('py-TestApp/graphics/x-icon.ico', names)
         self.assertIn('py-TestApp/graphics/x-splash.jpg', names)
 
+    def test_build_mozilla_package(self):
+        self.build(self.exe)
+        proj = os.path.join(self.projects, 'py-TestApp')
+        pl.IniWrite(os.path.join(proj, 'build.ini'), 'Build', 'BuildMozilla', 'true')
+        fake = os.path.join(self.d, 'build_mozilla.exe')
+        write(fake, b'MZ build_mozilla')
+        old = cb.build_mozilla_exe
+        cb.build_mozilla_exe = lambda compile_ok=True: fake
+        try:
+            self.clear_out()
+            self.assertEqual(self.build(proj), 0)
+        finally:
+            cb.build_mozilla_exe = old
+        z = zipfile.ZipFile(self.dist_zip())
+        names = z.namelist()
+        self.assertEqual(z.read('Lib/Mozilla/TestApp/build_mozilla.exe'), b'MZ build_mozilla')
+        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)  # il programma arriva da build_mozilla
+        self.assertIn('Bin/TestApp/', names)
+        self.assertIn('build_mozilla.exe', z.read('ReadMe/release.txt').decode('utf-8-sig'))
+        self.assertIn('py-Launcher/build_mozilla.py', zipfile.ZipFile(self.source_zip()).namelist())
+
     def test_launcher_sources_exist(self):
         for rel in cb.LAUNCHER_SOURCES:
             self.assertTrue(os.path.isfile(os.path.join(REPO, *rel.split('/'))), rel)

@@ -17,6 +17,11 @@
   (`WithBin`, `FreeGraphics`).
 - Nuovo `tools\extract_mar.py`: estrae i pacchetti di aggiornamento completi
   Mozilla (`.mar`, per esempio `windows.mar` di Zen) per preparare `Bin\<Nome>`.
+- Nuovo `build_mozilla.py` (`build_mozilla.exe`, come nei pacchetti Mozilla
+  di wPP): al primo avvio del launcher scarica l'installer ufficiale di
+  Thunderbird o Firefox, ne verifica la firma, lo estrae in `Bin\<Nome>` senza
+  installare e disattiva gli aggiornamenti. Con `BuildMozilla=true` in
+  `build.ini` il build personalizzato lo mette in `Lib\Mozilla\<Nome>\`.
 - Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,
   se presenti (come `FileInstall` nei launcher wPP).
 - `.gitignore`: le icone estratte in `alternative-icons\` non vengono

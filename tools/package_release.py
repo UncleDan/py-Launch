@@ -55,10 +55,10 @@ README_FILES = {  # nome nello zip: file del repository
 
 SOURCE_FILES = [
     'py_launcher.py', 'build.bat', 'requirements-build.txt', 'version_info.txt',
-    'py_iconextract.py', 'build_iconextract.bat', 'version_info_iconextract.txt',
+    'py_iconextract.py', 'build_iconextract.bat', 'version_info_iconextract.txt', 'build_mozilla.py',
     'build_custom.bat', 'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'tests/test_py_launcher.py', 'tests/test_py_iconextract.py', 'tests/test_custom_build.py',
-    'tests/test_extract_mar.py',
+    'tests/test_extract_mar.py', 'tests/test_build_mozilla.py',
     'tools/package_release.py',
 ]
 SOURCE_DIRS = ['icon', 'alternative-icons']

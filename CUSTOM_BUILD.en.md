@@ -76,6 +76,38 @@ python tools\extract_mar.py windows.mar C:\py-PenPack-test\Bin\Zen
 `--list` lists the files without extracting them. The script does not verify the
 package signature: download it from the official page only. Then go to step 2.
 
+### Case D: Mozilla program downloaded on first start (example: Thunderbird)
+
+For Mozilla programs you can do as the winPenPack packages did: the package does
+not contain the program but `Lib\Mozilla\<Name>\build_mozilla.exe`, which on the
+launcher's first start downloads the official installer, checks its digital
+signature (Mozilla Corporation), extracts its files with `/ExtractDir`
+(installing nothing) and puts them into `Bin\<Name>\`. It also disables
+automatic updates with `distribution\policies.json`.
+
+In the project:
+
+- `build.ini`: `BuildMozilla=true` (and usually `WithBin=false`);
+- program INI:
+  ```ini
+  [FirstRunOperations]
+  RunFile=$Lib$\Mozilla\$AppName$\build_mozilla.exe|--product thunderbird --version 162.0 --lang it --dest "$Bin$\$AppName$"
+
+  [Options]
+  FirstRun=true
+  ```
+
+If the version is already there `build_mozilla` does nothing, so several copies
+of the launcher (different profiles) can share `Bin\<Name>\`. To update, change
+`--version` and set `FirstRun=true` again. `build_mozilla.exe` is compiled from
+`build_mozilla.py` (source in py-Launcher). The same tool can prepare the
+project:
+
+```bat
+python build_mozilla.py --version 162.0 --dest C:\py-PenPack-test\Bin\Thunderbird
+build_custom.bat C:\py-PenPack-test\Bin\Thunderbird\thunderbird.exe
+```
+
 Note: an installed program may write settings to the registry or to
 `%AppData%`. To make it truly portable the INI must move them (`[Environment]`,
 `[Functions]`, `[WriteToReg]`, `[RunAfter]` sections): starting from the
