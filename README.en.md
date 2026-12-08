@@ -132,6 +132,42 @@ The BAT:
 4. runs the tests and stops if they fail;
 5. produces a single `--onefile --windowed` executable.
 
+## py-IconExtract: icon extractor
+
+`py-IconExtract.exe` extracts every icon of a Windows executable (`.exe`,
+`.dll`…) into complete `.ico` files, with all sizes. It is also a single
+"bytecoded" exe, included in the release zip.
+
+```bat
+py-IconExtract.exe C:\Programs\Zen\zen.exe
+py-IconExtract.exe C:\Programs\Zen\zen.exe -o D:\icons
+```
+
+Icons go to `alternative-icons\<executable name>\`, numbered `1.ico`,
+`2.ico`… **`1.ico` is the icon Windows shows for the executable.** Without
+`-o`, the `alternative-icons` folder is looked up next to the program and in
+its parent folder (so it also works from `dist\`); if missing, it is created
+next to the program. Extracting again from the same executable overwrites the
+numbered files and removes the extra ones.
+
+Extracted icons stay on the PC only: `.gitignore` excludes them, while
+`pen.ico` and `xdrive.ico` stay in the repository.
+
+Exit codes: 0 icons extracted, 1 wrong usage or file not found, 2 no icons in
+the file, 3 read or write error.
+
+Build:
+
+```bat
+build_iconextract.bat          :: creates dist\py-IconExtract.exe
+```
+
+## Future work
+
+- **Custom build**: compile the launcher with the icon of the program it
+  starts, extracted with py-IconExtract.
+- Final icon set for py-Launcher.
+
 ## Credits and licence
 
 py-Launcher is released under the **GNU General Public License v2**

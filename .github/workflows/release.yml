@@ -8,8 +8,8 @@
 #   - tag    = <prefisso><versione>                  (es. v1.0)
 #   - testo  = README dalla prima riga non vuota dopo il titolo, fino alla fine
 #   - allegato = py-Launcher_<versione>.zip, con lo stesso contenuto dello zip
-#                originale X-Launcher_1.5.4.zip adattato a py-Launcher
-#                (vedi tools/package_release.py)
+#                originale X-Launcher_1.5.4.zip adattato a py-Launcher, più
+#                l'estrattore py-IconExtract.exe (vedi tools/package_release.py)
 #
 # La versione deve coincidere con PY_LAUNCHER_VERSION in py_launcher.py e con
 # ProductVersion in version_info.txt, e CHANGELOG.md deve avere "## <versione>":
@@ -143,6 +143,12 @@ jobs:
         env:
           PY_BUILD_PYTHON: python
         run: call build.bat
+
+      - name: Estrattore di icone (build_iconextract.bat)
+        shell: cmd
+        env:
+          PY_BUILD_PYTHON: python
+        run: call build_iconextract.bat
 
       - name: Zip di release
         id: zip

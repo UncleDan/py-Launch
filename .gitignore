@@ -4,3 +4,8 @@ __pycache__/
 build/
 dist/
 *.spec
+
+# Icone estratte con py-IconExtract: solo locali (restano versionate quelle di wPP)
+alternative-icons/*
+!alternative-icons/pen.ico
+!alternative-icons/xdrive.ico
