@@ -1,5 +1,14 @@
 # Changelog
 
+## In sviluppo
+
+- Nuovo **py-IconExtract** (`py_iconextract.py`, `build_iconextract.bat`):
+  estrae tutte le icone di un eseguibile in
+  `alternative-icons\<nome>\1.ico, 2.ico…` (`1.ico` = icona dell'exe).
+  Incluso nello zip di release.
+- `.gitignore`: le icone estratte in `alternative-icons\` non vengono
+  versionate (restano `pen.ico` e `xdrive.ico`).
+
 ## 1.0 (2026-12-08)
 
 Prima release di py-Launcher, il launcher di py-PenPack.

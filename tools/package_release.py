@@ -3,6 +3,9 @@
 
 Uso:  python tools\\package_release.py VERSIONE [EXE] [CARTELLA_OUTPUT]
 
+EXE e' py-Launcher.exe (predefinito dist\\py-Launcher.exe); py-IconExtract.exe
+deve trovarsi nella stessa cartella.
+
 Il contenuto ricalca lo zip originale X-Launcher_1.5.4.zip, adattato a
 py-Launcher:
 
@@ -10,6 +13,7 @@ py-Launcher:
     --------------------                --------------------------
     X-Launcher.exe                      py-Launcher.exe
     X-Launcher.ini (INI predefinito)    py-Launcher.ini (stesso INI, byte per byte)
+    --                                  py-IconExtract.exe (estrattore di icone)
     Backups|Bin|Documents|Downloads|    stesse cartelle vuote, con
       User\\Software_1, Software_2        Software_1 e Software_2
     Lib\\GTK, Lib\\Java                   Lib\\GTK, Lib\\Java
@@ -18,10 +22,12 @@ py-Launcher:
     ReadMe\\ x-launcher_changelog        ReadMe\\CHANGELOG.md
     ReadMe\\ GPL-en.txt                  ReadMe\\LICENSE.txt (GPL v2)
     ReadMe\\ license (winPenPack)        -- (non applicabile: py-Launcher e' solo GPL)
-    _source\\ *.au3, graphics\\           _source\\ py_launcher.py, build.bat, icone, test
+    _source\\ *.au3, graphics\\           _source\\ py_launcher.py, py_iconextract.py,
+                                          BAT di build, icone, test
     _tutorials\\ manuali PDF             -- (manuali dell'originale, non ridistribuiti)
 """
 import os
+import subprocess
 import sys
 import time
 import zipfile
@@ -47,9 +53,27 @@ README_FILES = {  # nome nello zip: file del repository
 
 SOURCE_FILES = [
     'py_launcher.py', 'build.bat', 'requirements-build.txt', 'version_info.txt',
-    'tests/test_py_launcher.py', 'tools/package_release.py',
+    'py_iconextract.py', 'build_iconextract.bat', 'version_info_iconextract.txt',
+    'tests/test_py_launcher.py', 'tests/test_py_iconextract.py', 'tools/package_release.py',
 ]
 SOURCE_DIRS = ['icon', 'alternative-icons']
+
+
+def tracked_files(folder):
+    """File versionati di una cartella del repository (senza sottocartelle).
+    Le icone estratte con py-IconExtract sono ignorate da git e non vanno nello
+    zip. Senza git si usano i file .ico presenti nella cartella."""
+    try:
+        out = subprocess.run(['git', '-C', REPO, 'ls-files', '--', folder + '/'],
+                             capture_output=True, text=True, check=True).stdout
+        files = [f.split('/', 1)[1] for f in out.splitlines() if f.count('/') == 1]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    base = os.path.join(REPO, folder)
+    return sorted(f for f in os.listdir(base)
+                  if f.lower().endswith('.ico') and os.path.isfile(os.path.join(base, f)))
 
 
 def dirs_of(path):
@@ -68,6 +92,10 @@ def build(version, exe, outdir):
     entries = []  # (nome nello zip, bytes oppure None per le cartelle)
     entries.append(('py-Launcher.exe', open(exe, 'rb').read()))
     entries.append(('py-Launcher.ini', default_ini()))
+    extractor = os.path.join(os.path.dirname(os.path.abspath(exe)), 'py-IconExtract.exe')
+    if not os.path.isfile(extractor):
+        raise SystemExit('py-IconExtract.exe non trovato: %s (eseguire build_iconextract.bat)' % extractor)
+    entries.append(('py-IconExtract.exe', open(extractor, 'rb').read()))
     for d in SKELETON:
         entries.append((d, None))
     for name, src in README_FILES.items():
@@ -75,7 +103,7 @@ def build(version, exe, outdir):
     for src in SOURCE_FILES:
         entries.append(('_source/' + src, open(os.path.join(REPO, src), 'rb').read()))
     for d in SOURCE_DIRS:
-        for f in sorted(os.listdir(os.path.join(REPO, d))):
+        for f in tracked_files(d):
             entries.append(('_source/%s/%s' % (d, f), open(os.path.join(REPO, d, f), 'rb').read()))
 
     names = {n for n, _ in entries}

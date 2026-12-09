@@ -143,6 +143,36 @@ Cosa fa il BAT:
 py -3 -m unittest discover -s tests -v
 ```
 
+## py-IconExtract: estrattore di icone
+
+`py-IconExtract.exe` estrae tutte le icone di un eseguibile Windows (`.exe`,
+`.dll`…) in file `.ico` completi, con tutte le dimensioni. È anch'esso un
+unico exe "bytecoded", incluso nello zip di release.
+
+```bat
+py-IconExtract.exe C:\Programmi\Zen\zen.exe
+py-IconExtract.exe C:\Programmi\Zen\zen.exe -o D:\icone
+```
+
+Le icone vanno in `alternative-icons\<nome dell'eseguibile>\`, numerate
+`1.ico`, `2.ico`… **`1.ico` è l'icona che Windows mostra per l'eseguibile.**
+Senza `-o`, la cartella `alternative-icons` viene cercata accanto al
+programma e nella cartella superiore (così funziona anche da `dist\`); se non
+c'è viene creata accanto al programma. Rilanciando l'estrazione sullo stesso
+eseguibile, i file numerati vengono sovrascritti e quelli in più rimossi.
+
+Le icone estratte restano solo sul PC: `.gitignore` le esclude, mentre `pen.ico`
+e `xdrive.ico` restano nel repository.
+
+Codici di uscita: 0 icone estratte, 1 uso errato o file non trovato, 2 nessuna
+icona nel file, 3 errore di lettura o scrittura.
+
+Compilazione:
+
+```bat
+build_iconextract.bat          :: crea dist\py-IconExtract.exe
+```
+
 ## Differenze volute rispetto all'originale
 
 - Nomi INI, parametro, variabile d'ambiente e file `.cfg` esistono in doppio
@@ -190,8 +220,8 @@ py -3 -m unittest discover -s tests -v
 
 ## Sviluppi futuri
 
-- **Estrattore di icone**: un programma Python separato che, dato il percorso
-  di un eseguibile Windows, ne estrae tutte le icone in `alternative-icons\`.
+- **Build personalizzato**: compilare il launcher con l'icona del programma
+  che lancia, estratta con py-IconExtract.
 - Set di icone definitivo per py-Launcher.
 
 ## Crediti e licenza
