@@ -220,6 +220,32 @@ class TestProject(unittest.TestCase):
         self.assertIn('build_mozilla.exe', z.read('ReadMe/release.txt').decode('utf-8-sig'))
         self.assertIn('py-Launcher/build_mozilla.py', zipfile.ZipFile(self.source_zip()).namelist())
 
+    def test_build_lazarus_package(self):
+        self.build(self.exe)
+        proj = os.path.join(self.projects, 'py-TestApp')
+        pl.IniWrite(os.path.join(proj, 'build.ini'), 'Build', 'BuildLazarus', 'true')
+        fake = os.path.join(self.d, 'build_lazarus.exe')
+        write(fake, b'MZ build_lazarus')
+        old = cb.build_lazarus_exe
+        cb.build_lazarus_exe = lambda compile_ok=True: fake
+        try:
+            self.clear_out()
+            self.assertEqual(self.build(proj), 0)
+        finally:
+            cb.build_lazarus_exe = old
+        z = zipfile.ZipFile(self.dist_zip())
+        names = z.namelist()
+        self.assertEqual(z.read('Lib/Lazarus/build_lazarus.exe'), b'MZ build_lazarus')
+        self.assertIn('Lib/', names)
+        self.assertNotIn('Lib/Mozilla/', names)
+        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)
+        release = z.read('ReadMe/release.txt').decode('utf-8-sig')
+        self.assertIn('Lib\\Lazarus\\build_lazarus.exe', release)
+        self.assertIn('SourceForge', release)
+        sources = zipfile.ZipFile(self.source_zip()).namelist()
+        self.assertIn('py-Launcher/build_lazarus.py', sources)
+        self.assertIn('py-Launcher/build_mozilla.py', sources)  # build_lazarus lo importa
+
     def test_launcher_sources_exist(self):
         for rel in cb.LAUNCHER_SOURCES:
             self.assertTrue(os.path.isfile(os.path.join(REPO, *rel.split('/'))), rel)

@@ -85,13 +85,27 @@ FreeGraphics=false
 ; true: programma Mozilla scaricato al primo avvio; lo zip include
 ; Lib\\Mozilla\\<Nome>\\build_mozilla.exe (vedi [FirstRunOperations] nell'INI).
 BuildMozilla=false
+; true: Lazarus scaricato al primo avvio; lo zip include
+; Lib\\Lazarus\\build_lazarus.exe (vedi [FirstRunOperations] nell'INI).
+BuildLazarus=false
 """
 BUILD_MOZILLA = 'build_mozilla'
+BUILD_LAZARUS = 'build_lazarus'
+
+# Strumenti che scaricano il programma al primo avvio (al posto di Bin nello zip):
+# cartella nello zip, descrizione dell'exe, da dove scaricano (it, en).
+TOOLS = {
+    BUILD_MOZILLA: ('Lib/Mozilla/{app}/', 'prepara un programma Mozilla',
+                    'sito ufficiale di Mozilla', 'official Mozilla site'),
+    BUILD_LAZARUS: ('Lib/Lazarus/', 'prepara Lazarus',
+                    'progetto Lazarus su SourceForge', 'Lazarus project on SourceForge'),
+}
 
 # Sorgenti di py-Launcher messi nello zip dei sorgenti di un launcher
 # personalizzato: bastano (con Python) per ricompilarlo con build_custom.bat.
 LAUNCHER_SOURCES = [
-    'py_launcher.py', 'py_iconextract.py', 'build_mozilla.py', 'build_custom.bat', 'requirements-build.txt',
+    'py_launcher.py', 'py_iconextract.py', 'build_mozilla.py', 'build_lazarus.py', 'build_custom.bat',
+    'requirements-build.txt',
     'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
@@ -278,6 +292,8 @@ def read_project(project):
     info['with_bin'] = flag('WithBin')
     info['free_graphics'] = flag('FreeGraphics')
     info['build_mozilla'] = flag('BuildMozilla')
+    info['build_lazarus'] = flag('BuildLazarus')
+    info['tool'] = BUILD_MOZILLA if info['build_mozilla'] else BUILD_LAZARUS if info['build_lazarus'] else None
     if not os.path.isfile(info['icon']):
         info['icon'] = os.path.join(REPO, 'icon', 'default.ico')
     return info
@@ -330,30 +346,40 @@ def compile_launcher(info, outdir):
         raise BuildError('Compilazione non riuscita.')
 
 
-def build_mozilla_exe(compile_ok=True):
-    """dist\\tools\\build_mozilla.exe, compilato (console) se manca o e' piu'
-    vecchio del sorgente."""
-    src = os.path.join(REPO, BUILD_MOZILLA + '.py')
+def build_tool_exe(tool, compile_ok=True):
+    """dist\\tools\\<tool>.exe, compilato (console) se manca o e' piu' vecchio
+    dei sorgenti (build_lazarus usa anche build_mozilla)."""
+    src = os.path.join(REPO, tool + '.py')
+    deps = [src, os.path.join(REPO, BUILD_MOZILLA + '.py')]
     outdir = os.path.join(REPO, 'dist', 'tools')
-    exe = os.path.join(outdir, BUILD_MOZILLA + '.exe')
-    if os.path.isfile(exe) and os.path.getmtime(exe) >= os.path.getmtime(src):
+    exe = os.path.join(outdir, tool + '.exe')
+    if os.path.isfile(exe) and os.path.getmtime(exe) >= max(os.path.getmtime(d) for d in deps):
         return exe
     if not compile_ok:
         raise BuildError('Manca "%s" (compilazione disattivata).' % exe)
-    import build_mozilla as bm
-    work = os.path.join(REPO, 'build', 'tools', BUILD_MOZILLA)
+    import importlib
+    mod = importlib.import_module(tool)
+    work = os.path.join(REPO, 'build', 'tools', tool)
     os.makedirs(work, exist_ok=True)
     vfile = os.path.join(work, 'version_info.txt')
     with open(vfile, 'w', encoding='utf-8') as f:
-        f.write(version_resource(BUILD_MOZILLA, 'py-PenPack build_mozilla - prepara un programma Mozilla',
-                                 'py-PenPack build_mozilla', bm.VERSION, bm.VERSION))
+        f.write(version_resource(tool, 'py-PenPack %s - %s' % (tool, TOOLS[tool][1]),
+                                 'py-PenPack ' + tool, mod.VERSION, mod.VERSION))
     cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console', '--noupx',
-           '--name', BUILD_MOZILLA, '--icon', os.path.join(REPO, 'icon', 'default.ico'), '--version-file', vfile,
-           '--distpath', outdir, '--workpath', work, '--specpath', work, src]
-    print('Compilazione di %s.exe...' % BUILD_MOZILLA)
+           '--name', tool, '--icon', os.path.join(REPO, 'icon', 'default.ico'), '--version-file', vfile,
+           '--distpath', outdir, '--workpath', work, '--specpath', work, '--paths', REPO, src]
+    print('Compilazione di %s.exe...' % tool)
     if subprocess.run(cmd).returncode != 0:
-        raise BuildError('Compilazione di %s non riuscita.' % BUILD_MOZILLA)
+        raise BuildError('Compilazione di %s non riuscita.' % tool)
     return exe
+
+
+def build_mozilla_exe(compile_ok=True):
+    return build_tool_exe(BUILD_MOZILLA, compile_ok)
+
+
+def build_lazarus_exe(compile_ok=True):
+    return build_tool_exe(BUILD_LAZARUS, compile_ok)
 
 
 # --- Zip come gli X-Software di wPP --------------------------------------------
@@ -387,15 +413,18 @@ def release_txt(info, with_bin, today):
         '=====================================================================',
         '',
     ]
-    if not with_bin and info.get('build_mozilla'):
+    tool = info.get('tool')
+    if not with_bin and tool:
+        lib, _, site_it, site_en = TOOLS[tool]
+        tool_path = (lib.format(app=info['app']) + tool + '.exe').replace('/', '\\')
         lines += [
             'Il programma non e\' incluso: al primo avvio %s.exe lo scarica dal' % info['name'],
-            'sito ufficiale di Mozilla (Lib\\Mozilla\\%s\\build_mozilla.exe), ne' % info['app'],
+            '%s (%s), ne' % (site_it, tool_path),
             'verifica la firma digitale e ne estrae i file in Bin\\%s\\.' % info['app'],
             'Serve una connessione a internet solo la prima volta.',
             '',
             'The program is not included: on first start %s.exe downloads it' % info['name'],
-            'from the official Mozilla site (Lib\\Mozilla\\%s\\build_mozilla.exe),' % info['app'],
+            'from the %s (%s),' % (site_en, tool_path),
             'checks its digital signature and extracts it into Bin\\%s\\.' % info['app'],
             'An internet connection is needed only the first time.',
             '',
@@ -432,8 +461,11 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
     entries = [(info['name'] + '.exe', exe), (info['name'] + '.ini', info['ini'])]
     dirs = ['User/%s/' % app, 'ReadMe/']
     if tool_exe:  # programma scaricato al primo avvio, come i pacchetti Mozilla di wPP
-        dirs += ['Lib/', 'Lib/Mozilla/', 'Lib/Mozilla/%s/' % app]
-        entries.append(('Lib/Mozilla/%s/%s.exe' % (app, BUILD_MOZILLA), tool_exe))
+        tool = info.get('tool') or BUILD_MOZILLA
+        lib = TOOLS[tool][0].format(app=app)
+        parts = lib.strip('/').split('/')
+        dirs += ['/'.join(parts[:i]) + '/' for i in range(1, len(parts) + 1)]
+        entries.append((lib + tool + '.exe', tool_exe))
     if with_bin:
         if not program_dir or not os.path.isdir(program_dir):
             raise BuildError('Per --with-bin serve la cartella del programma (--bin): "%s".' % program_dir)
@@ -584,7 +616,11 @@ def run(args):
         if with_bin and not info['license']:
             print('Avviso: [Group] License e\' vuota: verificare che la licenza permetta '
                   'di ridistribuire il programma.')
-        tool = build_mozilla_exe(not args.no_compile) if info['build_mozilla'] else None
+        tool = None
+        if info['tool'] == BUILD_MOZILLA:
+            tool = build_mozilla_exe(not args.no_compile)
+        elif info['tool'] == BUILD_LAZARUS:
+            tool = build_lazarus_exe(not args.no_compile)
         print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool))
         print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
