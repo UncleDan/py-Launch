@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 (2026-12-09)
+
+- Nuova icona predefinita `icon\default.ico`, generata da `icon\default.svg`:
+  chiavetta USB in stile Windows 11 con "py" inciso, da 16 a 256 px. La usano
+  `py-Launcher.exe`, `py-IconExtract.exe`, `build_mozilla.exe`,
+  `build_lazarus.exe` e i launcher personalizzati di programmi senza icona.
+- Nessuna modifica al funzionamento: i launcher personalizzati già compilati
+  con la 1.1 restano validi e non vengono ricompilati; passano alla 1.1.1 solo
+  quando si aggiorna il loro programma o il loro INI.
+
 ## 1.1 (2026-12-08)
 
 - Nuovo **py-IconExtract** (`py_iconextract.py`, `build_iconextract.bat`):
@@ -27,8 +37,6 @@
   la firma e lo estrae in `Bin\Lazarus` con innoextract (scaricato da GitHub e
   verificato con SHA-256), senza installare. Con `BuildLazarus=true` in
   `build.ini` il build personalizzato lo mette in `Lib\Lazarus\`.
-- Nuova icona predefinita `icon\default.ico`, generata da `icon\default.svg`:
-  chiavetta USB in stile Windows 11 con "py" inciso, da 16 a 256 px.
 - Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,
   se presenti (come `FileInstall` nei launcher wPP).
 - `.gitignore`: le icone estratte in `alternative-icons\` non vengono
