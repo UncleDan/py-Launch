@@ -139,8 +139,9 @@ Cosa fa il BAT:
 
 ### Icone
 
-- `icon\default.ico` è l'icona predefinita (per ora quella originale di
-  X-Launcher/winPenPack).
+- `icon\default.ico` è l'icona predefinita: una chiavetta USB con "py" inciso,
+  ispirata a quella di X-Launcher/winPenPack. È generata da `icon\default.svg`
+  (16, 24, 32, 48, 64, 128 e 256 px).
 - `alternative-icons\` contiene le icone selezionabili da riga di comando con
   `build.bat NomeIcona`. Per ora sono icone winPenPack (`pen`, `xdrive`).
 

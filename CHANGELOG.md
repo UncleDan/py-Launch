@@ -27,6 +27,8 @@
   la firma e lo estrae in `Bin\Lazarus` con innoextract (scaricato da GitHub e
   verificato con SHA-256), senza installare. Con `BuildLazarus=true` in
   `build.ini` il build personalizzato lo mette in `Lib\Lazarus\`.
+- Nuova icona predefinita `icon\default.ico`, generata da `icon\default.svg`:
+  chiavetta USB in stile Windows 11 con "py" inciso, da 16 a 256 px.
 - Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,
   se presenti (come `FileInstall` nei launcher wPP).
 - `.gitignore`: le icone estratte in `alternative-icons\` non vengono
