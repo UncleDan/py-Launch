@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ------------------------------------------------------------------------------
 #
-#                 py-Launcher 1.0 - The Universal Launcher! (py-PenPack)
+#                 py-Launcher 1.1 - The Universal Launcher! (py-PenPack)
 #
 # ------------------------------------------------------------------------------
 #
@@ -53,7 +53,7 @@ import threading
 import time
 from ctypes import wintypes as wt
 
-PY_LAUNCHER_VERSION = '1.0'
+PY_LAUNCHER_VERSION = '1.1'
 ORIGINAL_VERSION = '1.5.4'  # X-Launcher clonato
 AUTOIT_VERSION = '3.2.12.1'
 
@@ -400,7 +400,25 @@ FAUUUUH/2Q==
 """
 
 
+def bundled_custom_file(name):
+    """File incluso da un build personalizzato (build_custom.bat), come i
+    file che wPP compilava nel launcher di ogni programma con FileInstall:
+    graphics\\x-splash.jpg e files\\x-default. None se non presente."""
+    base = getattr(sys, '_MEIPASS', None)
+    if not base:
+        return None
+    p = os.path.join(base, 'custom', name)
+    try:
+        with open(p, 'rb') as f:
+            return f.read()
+    except OSError:
+        return None
+
+
 def default_splash_bytes() -> bytes:
+    custom = bundled_custom_file('x-splash.jpg')
+    if custom is not None:
+        return custom
     return base64.b64decode(''.join(_SPLASH_JPG_B64.split()))
 
 
@@ -3013,9 +3031,10 @@ class Launcher:
         DirCreate(self.Temp)
         self._DebugWrite('Installing default files')
         xdef = self.Temp + '\\x-default'
-        if not FileExists(xdef):
+        if not FileExists(xdef):  # FileInstall senza sovrascrittura
             try:
-                open(xdef, 'wb').close()
+                with open(xdef, 'wb') as f:
+                    f.write(bundled_custom_file('x-default') or b'')
             except OSError:
                 pass
 

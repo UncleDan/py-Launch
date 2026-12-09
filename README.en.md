@@ -1,4 +1,4 @@
-# py-Launcher 1.0
+# py-Launcher 1.1
 
 **The [py-PenPack](https://github.com/UncleDan/py-PenPack) launcher** —
 *The Universal Launcher!* Python clone of X-Launcher 1.5.4.
@@ -14,6 +14,13 @@
 > interpreter and the program's bytecode.
 
 [Versione italiana](README.md)
+
+**Download:** py-Launcher from the
+[GitHub releases](https://github.com/UncleDan/py-Launcher/releases); the
+ready-made program launchers (py-VideoLAN, py-Zen, …) on
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/). The sources
+stay on GitHub: py-Launcher here, the program projects in
+[py-Software](https://github.com/UncleDan/py-Software).
 
 ## What it is
 
@@ -162,10 +169,23 @@ Build:
 build_iconextract.bat          :: creates dist\py-IconExtract.exe
 ```
 
+## Custom launcher for a program
+
+`build_custom.bat` builds the launcher of a single program, like the
+winPenPack launchers: the program's icon, splash and INI, exe properties taken
+from the INI, zip with or without the program.
+
+```bat
+build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
+```
+
+How to get the program files (zip or installer), complete the project and when
+the program may be included: see [CUSTOM_BUILD.en.md](CUSTOM_BUILD.en.md).
+Ready-made packages can be downloaded from
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/).
+
 ## Future work
 
-- **Custom build**: compile the launcher with the icon of the program it
-  starts, extracted with py-IconExtract.
 - Final icon set for py-Launcher.
 
 ## Credits and licence

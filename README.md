@@ -1,4 +1,4 @@
-# py-Launcher 1.0
+# py-Launcher 1.1
 
 **Il launcher di [py-PenPack](https://github.com/UncleDan/py-PenPack)** —
 *The Universal Launcher!* Clone Python di X-Launcher 1.5.4.
@@ -13,6 +13,13 @@
 > il bytecode del programma.
 
 [English version](README.en.md)
+
+**Download:** py-Launcher dalle
+[release di GitHub](https://github.com/UncleDan/py-Launcher/releases); i
+launcher pronti dei programmi (py-VideoLAN, py-Zen, …) su
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/). I sorgenti
+restano su GitHub: py-Launcher qui, i progetti dei programmi in
+[py-Software](https://github.com/UncleDan/py-Software).
 
 ---
 
@@ -173,6 +180,21 @@ Compilazione:
 build_iconextract.bat          :: crea dist\py-IconExtract.exe
 ```
 
+## Launcher personalizzato per un programma
+
+`build_custom.bat` crea il launcher di un singolo programma, come i launcher
+winPenPack: icona, splash e INI del programma, proprietà dell'exe prese
+dall'INI, zip con o senza il programma.
+
+```bat
+build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
+```
+
+Come procurarsi i file del programma (zip o installer), completare il progetto
+e quando si può includere il programma: vedi [CUSTOM_BUILD.md](CUSTOM_BUILD.md).
+I pacchetti pronti si scaricano da
+[SourceForge](https://sourceforge.net/projects/py-penpack/files/).
+
 ## Differenze volute rispetto all'originale
 
 - Nomi INI, parametro, variabile d'ambiente e file `.cfg` esistono in doppio
@@ -220,8 +242,6 @@ build_iconextract.bat          :: crea dist\py-IconExtract.exe
 
 ## Sviluppi futuri
 
-- **Build personalizzato**: compilare il launcher con l'icona del programma
-  che lancia, estratta con py-IconExtract.
 - Set di icone definitivo per py-Launcher.
 
 ## Crediti e licenza

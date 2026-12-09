@@ -1,11 +1,29 @@
 # Changelog
 
-## In sviluppo
+## 1.1 (2026-12-08)
 
 - Nuovo **py-IconExtract** (`py_iconextract.py`, `build_iconextract.bat`):
   estrae tutte le icone di un eseguibile in
   `alternative-icons\<nome>\1.ico, 2.ico…` (`1.ico` = icona dell'exe).
   Incluso nello zip di release.
+- Nuovo **build personalizzato** (`build_custom.bat`, `tools\custom_build.py`,
+  guida in `CUSTOM_BUILD.md`): da un eseguibile crea la cartella progetto
+  `py-<Nome>` (INI e icona) e compila `py-<Nome>.exe` con icona, splash,
+  `x-default` e proprietà dell'exe del programma, come i launcher wPP. Zip
+  con il solo launcher o, con `--with-bin`, anche con il programma. Senza
+  programma, `Bin\<Nome>\` contiene un txt fisso di istruzioni. Crea anche lo
+  zip dei sorgenti (`*.source.zip`: progetto e sorgenti di py-Launcher; icona e
+  splash solo se liberi). Le scelte del progetto stanno in `build.ini`
+  (`WithBin`, `FreeGraphics`).
+- Nuovo `tools\extract_mar.py`: estrae i pacchetti di aggiornamento completi
+  Mozilla (`.mar`, per esempio `windows.mar` di Zen) per preparare `Bin\<Nome>`.
+- Nuovo `build_mozilla.py` (`build_mozilla.exe`, come nei pacchetti Mozilla
+  di wPP): al primo avvio del launcher scarica l'installer ufficiale di
+  Thunderbird o Firefox, ne verifica la firma, lo estrae in `Bin\<Nome>` senza
+  installare e disattiva gli aggiornamenti. Con `BuildMozilla=true` in
+  `build.ini` il build personalizzato lo mette in `Lib\Mozilla\<Nome>\`.
+- Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,
+  se presenti (come `FileInstall` nei launcher wPP).
 - `.gitignore`: le icone estratte in `alternative-icons\` non vengono
   versionate (restano `pen.ico` e `xdrive.ico`).
 
