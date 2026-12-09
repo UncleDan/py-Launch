@@ -22,6 +22,11 @@
   Thunderbird o Firefox, ne verifica la firma, lo estrae in `Bin\<Nome>` senza
   installare e disattiva gli aggiornamenti. Con `BuildMozilla=true` in
   `build.ini` il build personalizzato lo mette in `Lib\Mozilla\<Nome>\`.
+- Nuovo `build_lazarus.py` (`build_lazarus.exe`): al primo avvio scarica da
+  SourceForge l'installer ufficiale di Lazarus per Windows 64 bit, ne verifica
+  la firma e lo estrae in `Bin\Lazarus` con innoextract (scaricato da GitHub e
+  verificato con SHA-256), senza installare. Con `BuildLazarus=true` in
+  `build.ini` il build personalizzato lo mette in `Lib\Lazarus\`.
 - Il launcher usa lo splash e `x-default` inclusi da un build personalizzato,
   se presenti (come `FileInstall` nei launcher wPP).
 - `.gitignore`: le icone estratte in `alternative-icons\` non vengono

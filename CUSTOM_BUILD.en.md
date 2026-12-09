@@ -108,6 +108,43 @@ python build_mozilla.py --version 162.0 --dest C:\py-PenPack-test\Bin\Thunderbir
 build_custom.bat C:\py-PenPack-test\Bin\Thunderbird\thunderbird.exe
 ```
 
+### Case E: Lazarus downloaded on first start
+
+Like case D, but for [Lazarus](https://www.lazarus-ide.org/) (with Free
+Pascal). The package contains `Lib\Lazarus\build_lazarus.exe`, which on first
+start downloads the official 64-bit Windows installer from SourceForge
+(`lazarus-<version>-fpc-<fpc>-win64.exe`), checks its digital signature
+(Stichting Programming Free Pascal & Lazarus Foundation) and extracts its files
+into `Bin\Lazarus\` without installing anything.
+
+The installer is an Inno Setup one: files are extracted with
+[innoextract](https://constexpr.org/innoextract/). `build_lazarus` uses
+`innoextract.exe` if it finds it next to itself, otherwise it downloads release
+1.9 from GitHub and checks its SHA-256 hash: the package does not contain it.
+The SourceForge `lazarus-<version>-0.zip` is not used: it holds only the Lazarus
+source, without binaries or FPC.
+
+In the project:
+
+- `build.ini`: `BuildLazarus=true` (and `WithBin=false`);
+- program INI:
+  ```ini
+  [FirstRunOperations]
+  RunFile=$Lib$\Lazarus\build_lazarus.exe|--version 4.8 --fpc 3.2.2 --dest "$Bin$\$AppName$"
+
+  [Options]
+  FirstRun=true
+  ```
+
+The extracted version is written to `Bin\Lazarus\py-PenPack_build_lazarus.txt`:
+if it matches, `build_lazarus` does nothing. To update, change
+`--version`/`--fpc` and set `FirstRun=true` again. To prepare the project:
+
+```bat
+python build_lazarus.py --version 4.8 --dest C:\py-PenPack-test\Bin\Lazarus
+build_custom.bat C:\py-PenPack-test\Bin\Lazarus\lazarus.exe
+```
+
 Note: an installed program may write settings to the registry or to
 `%AppData%`. To make it truly portable the INI must move them (`[Environment]`,
 `[Functions]`, `[WriteToReg]`, `[RunAfter]` sections): starting from the
