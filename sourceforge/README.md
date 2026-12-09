@@ -26,6 +26,12 @@ revisione:
 | `py-<Nome>_<versione>_win64_rev<N>_launcher.zip` | **solo** il launcher: il programma non è ridistribuibile, scaricalo dal produttore e copialo in `Bin\<Nome>\` (istruzioni in `ReadMe\release.txt`). Fanno eccezione Firefox e Thunderbird (scaricati da Mozilla) e Lazarus (scaricato dal progetto Lazarus su SourceForge): il programma viene scaricato al primo avvio, basta estrarre e avviare `py-<Nome>.exe` |
 | `py-<Nome>_launcher_<versione py-Launcher>_rev<N>.source.zip` | sorgenti del launcher, per ricompilarlo con Python |
 
+### Lingua
+
+Quando il programma ha bisogno di un file di traduzione separato, il pacchetto
+include l'italiano: per esempio `py-WinSCP` contiene
+`Bin\WinSCP\Translations\WinSCP.it`.
+
 ### Sorgenti e licenze
 
 - Sorgenti: [py-Launcher](https://github.com/UncleDan/py-Launcher) (launcher e
@@ -57,6 +63,11 @@ revision:
 | `py-<Name>_<version>_win64_rev<N>.zip` | launcher **with** the program: extract and run `py-<Name>.exe` |
 | `py-<Name>_<version>_win64_rev<N>_launcher.zip` | launcher **only**: the program cannot be redistributed, download it from the vendor and copy it into `Bin\<Name>\` (instructions in `ReadMe\release.txt`). Except Firefox and Thunderbird (downloaded from Mozilla) and Lazarus (downloaded from the Lazarus project on SourceForge): the program is downloaded on first start, just extract and run `py-<Name>.exe` |
 | `py-<Name>_launcher_<py-Launcher version>_rev<N>.source.zip` | launcher source, to rebuild it with Python |
+
+### Language
+
+When the program needs a separate translation file, the package includes
+Italian: for example `py-WinSCP` ships `Bin\WinSCP\Translations\WinSCP.it`.
 
 ### Source and licences
 
