@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#              build_app 1.0 - prepara un programma da una ricetta (py-PenPack)
+#            build_app 1.0.1 - prepara un programma da una ricetta (py-PenPack)
 # ==============================================================================
 """Scarica il programma dal sito ufficiale, ne verifica la firma digitale o
 l'hash e ne estrae i file nella cartella del programma (Bin\\<Nome>), senza
@@ -70,12 +70,12 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
+import uuid
 import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '1.0'
+VERSION = '1.0.1'
 USER_AGENT = 'py-PenPack-build_app/' + VERSION
 RECIPE = 'build_app.ini'
 SECTION = 'Download'
@@ -460,6 +460,23 @@ def install(app, dest, recipe, mark):
     shutil.rmtree(old, ignore_errors=True)
 
 
+def make_workdir(parent):
+    """Cartella di lavoro in parent con i permessi ereditati da parent.
+
+    Non tempfile.mkdtemp: da Python 3.13 su Windows crea la cartella con permessi
+    riservati (SYSTEM, Administrators e proprietario, senza ereditarieta'), che
+    lo spostamento finale porterebbe in Bin\\<Nome>. Se il launcher gira come
+    amministratore i file diventano illeggibili per l'utente normale (e su un
+    altro PC): il programma non parte e build_app lo riscarica a ogni avvio."""
+    while True:
+        work = os.path.join(parent, 'build_app_' + uuid.uuid4().hex[:8])
+        try:
+            os.mkdir(work)
+            return work
+        except FileExistsError:
+            continue
+
+
 def build(args):
     recipe_path = os.path.abspath(args.recipe or os.path.join(here(), RECIPE))
     if not os.path.isfile(recipe_path):
@@ -476,7 +493,7 @@ def build(args):
     # cartella di lavoro accanto a dest: lo spostamento finale e' un rename
     parent = os.path.dirname(dest)
     os.makedirs(parent, exist_ok=True)
-    work = tempfile.mkdtemp(prefix='build_app_', dir=parent)
+    work = make_workdir(parent)
     try:
         src = args.installer
         if not src:

@@ -1,4 +1,4 @@
-# py-Launcher 1.2
+# py-Launcher 1.2.1
 
 **The [py-PenPack](https://github.com/UncleDan/py-PenPack) launcher** —
 *The Universal Launcher!* Python clone of X-Launcher 1.5.4.
@@ -130,6 +130,10 @@ build.bat                      :: default icon       icon\default.ico
 build.bat pen                  :: alternative icon   alternative-icons\pen.ico
 build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
 ```
+
+`alternative-icons\` also holds color variants of the default icon
+(`<color>_<letter>`, for example `build.bat verde_B`), each with its `.svg` and
+a 16–256 px `.ico`.
 
 The BAT:
 

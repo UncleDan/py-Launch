@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.1 (2026-12-10)
+
+- build_app 1.0.1: la cartella del programma (`Bin\<Nome>`) eredita di nuovo i
+  permessi di `Bin`. Con Python 3.13 e successivi la cartella di lavoro creata
+  da `tempfile.mkdtemp` aveva permessi riservati (SYSTEM, Administrators e
+  proprietario, senza ereditarietà) che finivano in `Bin\<Nome>`: se il
+  launcher girava come amministratore, i file restavano illeggibili per
+  l'utente normale, il programma non partiva e build_app lo riscaricava a ogni
+  avvio (lasciando anche `Bin\<Nome>.old`). Le cartelle già scaricate si
+  sistemano con `icacls "Bin\<Nome>" /reset /T /C` (da amministratore se i
+  file sono di Administrators).
+- Varianti colore dell'icona predefinita in `alternative-icons\`
+  (`<colore>_<lettera>.svg` e `.ico`, da 16 a 256 px): stesso disegno di
+  `icon\default.svg` con il corpo della chiavetta in un altro colore. Si
+  scelgono con `build.bat <nome>`.
+
 ## 1.2 (2026-12-10)
 
 - Nuovo **build_app** (`build_app.py`, `build_app.exe`), che sostituisce

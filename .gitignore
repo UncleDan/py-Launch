@@ -9,3 +9,6 @@ dist/
 alternative-icons/*
 !alternative-icons/pen.ico
 !alternative-icons/xdrive.ico
+# varianti colore dell'icona predefinita: <colore>_<lettera>.svg/.ico
+!alternative-icons/*_[A-Z].svg
+!alternative-icons/*_[A-Z].ico
