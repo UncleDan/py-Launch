@@ -1,43 +1,43 @@
-# py-Launcher 1.2.2
+# py-Launch 1.2.2
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-PortaPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/icon/default.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-PortaPack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-PortaPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launch/main/icon/default.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Launch"><img src="https://raw.githubusercontent.com/UncleDan/py-Launch/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launch/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-PortaPack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launch/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
   </tr>
 </table>
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
-sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4; il menu
+sono compilati con py-Launch, clone Python di X-Launcher 1.5.4; il menu
 py-PortaPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
-launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
+launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4; the
 py-PortaPack menu, a Python clone of the winPenPack menu, gathers and starts
 them.*
 
-> py-Launcher e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
+> py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
 > ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
 > verificato con test automatici.
 >
-> *py-Launcher and py-PortaPack are independent Python clones of X-Launcher and
+> *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
 > winPenPack project. They are not official winPenPack products. Code written
 > with the help of an AI (Claude) and checked with automated tests.*
 
 ---
 
-**py-Launcher** — *The Universal Launcher!* Il launcher di py-PortaPack, clone
+**py-Launch** — *The Universal Launcher!* Il launcher di py-PortaPack, clone
 Python di X-Launcher 1.5.4. · [English version](README.en.md)
 
 > **Progetto "bytecoded"**: l'eseguibile distribuito contiene **solo bytecode
@@ -45,12 +45,12 @@ Python di X-Launcher 1.5.4. · [English version](README.en.md)
 > PyInstaller in un unico `.exe` monolitico, che include l'interprete Python e
 > il bytecode del programma.
 
-**Download:** py-Launcher dalle
-[release di GitHub](https://github.com/UncleDan/py-Launcher/releases).
+**Download:** py-Launch dalle
+[release di GitHub](https://github.com/UncleDan/py-Launch/releases).
 
 ## Cos'è
 
-py-Launcher è il launcher di py-PortaPack. Rende portatile un programma
+py-Launch è il launcher di py-PortaPack. Rende portatile un programma
 Windows: prima dell'avvio prepara cartelle, file, variabili d'ambiente e
 chiavi di registro, poi lancia il programma e alla chiusura ripulisce tutto.
 
@@ -88,11 +88,11 @@ I punti 3 e 4 valgono quando l'exe si chiama `py-Nome.exe` oppure
 `X-Nome.exe`. I prefissi non distinguono maiuscole e minuscole: `py-`, `Py-`
 e `PY-` sono equivalenti.
 
-Il primo argomento può indicare un INI diverso: `--py-launcher-config=percorso.ini`
+Il primo argomento può indicare un INI diverso: `--py-Launch-config=percorso.ini`
 oppure `--x-launcher-config=percorso.ini`. Senza `=`, crea l'INI predefinito
 ed esce con codice 1, come l'originale.
 
-La configurazione comune viene letta da `py-Launcher.cfg`, e se manca da
+La configurazione comune viene letta da `py-Launch.cfg`, e se manca da
 `X-Launcher.cfg`, nella cartella dell'exe.
 
 ### Sintassi dell'INI
@@ -106,7 +106,7 @@ La configurazione comune viene letta da `py-Launcher.cfg`, e se manca da
 Valgono le stesse variabili `$Bin$`, `$Home$`, `@ScriptDir@`, `%ENV%` e le
 stesse opzioni di trasformazione `= ~ %20 \\ / "`. Per i dettagli vedi il
 manuale originale *X-Launcher 1.4.2* (cartella `_tutorials` del pacchetto
-originale) e il modello che si ottiene con `--py-launcher-config`.
+originale) e il modello che si ottiene con `--py-Launch-config`.
 
 ### Codici di uscita
 
@@ -121,7 +121,7 @@ originale) e il modello che si ottiene con `--py-launcher-config`.
 
 ## Compatibilità
 
-py-Launcher funziona su **Windows 10 e Windows 11 a 64 bit**. L'exe è a 64 bit.
+py-Launch funziona su **Windows 10 e Windows 11 a 64 bit**. L'exe è a 64 bit.
 
 Non sono supportati:
 
@@ -131,7 +131,7 @@ Non sono supportati:
 ## E Java?
 
 Java **non serve al launcher**, che è in Python. Serve ai **programmi Java
-portatili** che py-Launcher avvia (`PathToExe=$Java$\bin\javaw.exe`).
+portatili** che py-Launch avvia (`PathToExe=$Java$\bin\javaw.exe`).
 `_JavaCheck` sceglie il JRE più recente fra quello installato nel PC e quello
 del pacchetto (`$Lib$\Java`) e lo rende disponibile come `$Java$`.
 
@@ -237,7 +237,7 @@ I pacchetti pronti si scaricano da
 - La finestra di splash usa GDI+, quindi accetta anche PNG oltre a
   JPG/BMP/GIF. Le dimensioni vengono calcolate con lo stesso algoritmo
   dell'originale.
-- **64 bit invece di 32.** X-Launcher era un programma a 32 bit; py-Launcher
+- **64 bit invece di 32.** X-Launcher era un programma a 32 bit; py-Launch
   è a 64 bit, quindi in tre casi vede il sistema in modo diverso:
   - **Java**: la ricerca nel registro trova i Java a 64 bit installati nel PC.
     L'originale trovava solo quelli a 32 bit.
@@ -272,11 +272,11 @@ I pacchetti pronti si scaricano da
 
 ## Sviluppi futuri
 
-- Set di icone definitivo per py-Launcher.
+- Set di icone definitivo per py-Launch.
 
 ## Crediti e licenza
 
-py-Launcher è distribuito con la **GNU General Public License v2** (vedi
+py-Launch è distribuito con la **GNU General Public License v2** (vedi
 [LICENSE](LICENSE)), la stessa licenza di X-Launcher.
 
 Tutto il merito del progetto originale va ai suoi autori: vedi
@@ -287,5 +287,5 @@ Tutto il merito del progetto originale va ai suoi autori: vedi
 - **winPenPack**: Danilo Leggieri e il winPenPack Development Team,
   http://www.winpenpack.com
 
-"winPenPack" e "X-Launcher" sono marchi dei rispettivi titolari. py-Launcher
+"winPenPack" e "X-Launcher" sono marchi dei rispettivi titolari. py-Launch
 è un clone indipendente e non è affiliato al progetto winPenPack.
