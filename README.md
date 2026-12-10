@@ -143,7 +143,9 @@ Cosa fa il BAT:
   ispirata a quella di X-Launcher/winPenPack. È generata da `icon\default.svg`
   (16, 24, 32, 48, 64, 128 e 256 px).
 - `alternative-icons\` contiene le icone selezionabili da riga di comando con
-  `build.bat NomeIcona`. Per ora sono icone winPenPack (`pen`, `xdrive`).
+  `build.bat NomeIcona`: le icone winPenPack `pen` e `xdrive` e le varianti
+  colore di `icon\default.svg` (`<colore>_<lettera>`, per esempio
+  `build.bat verde_B`), ognuna con il suo `.svg` e il `.ico` da 16 a 256 px.
 
 ### Test
 

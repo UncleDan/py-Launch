@@ -11,6 +11,10 @@
   avvio (lasciando anche `Bin\<Nome>.old`). Le cartelle già scaricate si
   sistemano con `icacls "Bin\<Nome>" /reset /T /C` (da amministratore se i
   file sono di Administrators).
+- Varianti colore dell'icona predefinita in `alternative-icons\`
+  (`<colore>_<lettera>.svg` e `.ico`, da 16 a 256 px): stesso disegno di
+  `icon\default.svg` con il corpo della chiavetta in un altro colore. Si
+  scelgono con `build.bat <nome>`.
 
 ## 1.2 (2026-12-10)
 

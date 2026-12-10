@@ -131,6 +131,10 @@ build.bat pen                  :: alternative icon   alternative-icons\pen.ico
 build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
 ```
 
+`alternative-icons\` also holds color variants of the default icon
+(`<color>_<letter>`, for example `build.bat verde_B`), each with its `.svg` and
+a 16–256 px `.ico`.
+
 The BAT:
 
 1. checks that Python 3.14 is 64-bit, and stops otherwise;
