@@ -91,6 +91,25 @@ class TestRecipe(unittest.TestCase):
                                          '--no-pause']), 1)
 
 
+def dacl_protected(path):
+    """True se i permessi di path non ereditano dalla cartella superiore
+    (SE_DACL_PROTECTED), come per le cartelle di tempfile.mkdtemp da Python 3.13."""
+    import ctypes
+    from ctypes import wintypes as wt
+    adv = ctypes.WinDLL('advapi32')
+    psd, pdacl = ctypes.c_void_p(), ctypes.c_void_p()
+    err = adv.GetNamedSecurityInfoW(ctypes.c_wchar_p(path), 1, 4, None, None,
+                                    ctypes.byref(pdacl), None, ctypes.byref(psd))
+    if err:
+        raise OSError(err, 'GetNamedSecurityInfoW', path)
+    ctrl, rev = wt.WORD(), wt.DWORD()
+    try:
+        if not adv.GetSecurityDescriptorControl(psd, ctypes.byref(ctrl), ctypes.byref(rev)):
+            raise ctypes.WinError()
+    finally:
+        ctypes.windll.kernel32.LocalFree(psd)
+    return bool(ctrl.value & 0x1000)
+
 class TestBuildApp(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -168,6 +187,20 @@ class TestBuildApp(unittest.TestCase):
         self.assertEqual(self.run_app(self.zip_recipe(z), '--installer', z), 4)
         with open(os.path.join(self.dest, 'app.exe'), encoding='utf-8') as f:
             self.assertEqual(f.read(), 'vecchio')
+
+    def test_permissions_inherited(self):
+        # la cartella del programma eredita i permessi di Bin (non quelli
+        # riservati di tempfile.mkdtemp, che la renderebbero illeggibile)
+        z = self.make_zip({'app.exe': 'a', 'lib/x.dll': 'x'})
+        self.assertEqual(self.run_app(self.zip_recipe(z), '--installer', z), 0)
+        for p in (self.dest, os.path.join(self.dest, 'lib'), os.path.join(self.dest, 'lib', 'x.dll'),
+                  os.path.join(self.dest, ba.MARKER)):
+            self.assertFalse(dacl_protected(p), p)
+        work = ba.make_workdir(self.d)
+        self.assertFalse(dacl_protected(work))
+        self.assertTrue(os.path.basename(work).startswith('build_app_'))
+        if sys.version_info >= (3, 13):  # il controllo riconosce davvero il caso di mkdtemp
+            self.assertTrue(dacl_protected(tempfile.mkdtemp(dir=self.d)))
 
     def test_old_markers(self):
         # cartella di build_lazarus 1.1: stesso installer, nulla da fare
