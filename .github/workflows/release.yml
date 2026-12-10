@@ -1,5 +1,5 @@
 # release.yml by Daniele Lolli (UncleDan) feat. Claude AI - py-Launcher
-# Derivato da release.yml 1.3 di tabellone-baskin-eisi-pwa.
+# Derivato da un workflow release.yml 1.3 precedente.
 #
 # Crea una release GitHub con lancio manuale (Actions → Release → Run workflow).
 # Regola:
