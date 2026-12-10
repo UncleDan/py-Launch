@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2 (2026-12-10)
+
+- Nuovo **build_app** (`build_app.py`, `build_app.exe`), che sostituisce
+  `build_mozilla` e `build_lazarus`: scarica il programma al primo avvio del
+  launcher seguendo una **ricetta** (sezione `[Download]` di `build.ini`,
+  copiata nel pacchetto come `Lib\<Nome>\build_app.ini`). La ricetta indica
+  indirizzo (con segnaposto `{Chiave}`), versione, firmatario e/o hash SHA-256,
+  modo di estrazione (`mozilla`, `inno`, `zip`, `exe`, con `SubDir`
+  facoltativo), eseguibile e `DisableUpdates`. Per un nuovo programma basta la
+  ricetta, senza scrivere codice.
+- Build personalizzato: `Download=true` in `build.ini` al posto di
+  `BuildMozilla`/`BuildLazarus` (non più accettati). `Soft.Version` dell'INI e
+  il nome dello zip prendono la versione dalla ricetta. La riga dell'INI è
+  sempre `RunFile=$Lib$\$AppName$\build_app.exe|--dest "$Bin$\$AppName$"`.
+- `build_app` riconosce le cartelle `Bin` già preparate da `build_mozilla` e
+  `build_lazarus`, quindi non riscarica la stessa versione. I pacchetti già
+  pubblicati restano validi con i loro exe.
 ## 1.1.1 (2026-12-09)
 
 - Nuova icona predefinita `icon\default.ico`, generata da `icon\default.svg`:

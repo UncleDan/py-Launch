@@ -1,4 +1,4 @@
-# py-Launcher 1.1.1
+# py-Launcher 1.2
 
 **The [py-PenPack](https://github.com/UncleDan/py-PenPack) launcher** —
 *The Universal Launcher!* Python clone of X-Launcher 1.5.4.

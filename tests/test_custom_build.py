@@ -199,53 +199,68 @@ class TestProject(unittest.TestCase):
         self.assertIn('py-TestApp/graphics/x-icon.ico', names)
         self.assertIn('py-TestApp/graphics/x-splash.jpg', names)
 
-    def test_build_mozilla_package(self):
+    RECIPE = ('[Download]\r\nVersion=4.8\r\nFpc=3.2.2\r\n; commento\r\n'
+              'Url=https://downloads.sourceforge.net/project/lazarus/Lazarus%20{Version}/'
+              'lazarus-{Version}-fpc-{Fpc}-win64.exe\r\n'
+              'Signer=Stichting Programming Free Pascal & Lazarus Foundation\r\nExtract=inno\r\nExe=lazarus.exe\r\n')
+
+    def download_project(self, recipe=None):
+        self.build(self.exe)
+        proj = os.path.join(self.projects, 'py-TestApp')
+        build_ini = os.path.join(proj, 'build.ini')
+        pl.IniWrite(build_ini, 'Build', 'Download', 'true')
+        with open(build_ini, 'ab') as f:
+            f.write((recipe or self.RECIPE).encode('utf-8'))
+        return proj
+
+    def build_with_fake_tool(self, proj):
+        fake = os.path.join(self.d, 'build_app.exe')
+        write(fake, b'MZ build_app')
+        old = cb.build_app_exe
+        cb.build_app_exe = lambda compile_ok=True: fake
+        try:
+            self.clear_out()
+            return self.build(proj)
+        finally:
+            cb.build_app_exe = old
+
+    def test_download_package(self):
+        proj = self.download_project()
+        self.assertEqual(self.build_with_fake_tool(proj), 0)
+        z = zipfile.ZipFile(self.dist_zip())
+        names = z.namelist()
+        self.assertTrue(self.dist_zip().endswith('py-TestApp_4.8_win64_rev1_launcher.zip'))
+        self.assertEqual(z.read('Lib/TestApp/build_app.exe'), b'MZ build_app')
+        recipe = z.read('Lib/TestApp/build_app.ini').decode('utf-8')
+        self.assertIn('Version=4.8', recipe)
+        self.assertIn('; commento', recipe)  # la sezione cosi' com'e'
+        self.assertNotIn('[Build]', recipe)
+        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)  # il programma arriva da build_app
+        self.assertIn('Bin/TestApp/', names)
+        release = z.read('ReadMe/release.txt').decode('utf-8-sig')
+        self.assertIn('Lib\\TestApp\\build_app.exe', release)
+        self.assertIn('downloads.sourceforge.net', release)
+        self.assertIn('firma digitale', release)
+        self.assertIn('py-Launcher/build_app.py', zipfile.ZipFile(self.source_zip()).namelist())
+        # Soft.Version dell'INI presa dalla ricetta
+        ini = os.path.join(proj, 'py-TestApp.ini')
+        self.assertEqual(pl.IniRead(ini, 'Version', 'Soft.Version', ''), '4.8')
+
+    def test_download_recipe_errors(self):
+        proj = self.download_project('[Download]\r\nVersion=1\r\nExtract=zip\r\nExe=a.exe\r\n')
+        self.clear_out()
+        self.assertEqual(self.build(proj), 1)  # mancano Url e Signer/Sha256
+        proj = os.path.join(self.projects, 'py-TestApp')
+        with open(os.path.join(proj, 'build.ini'), 'ab') as f:
+            f.write(b'Url=https://x/{Nope}.zip\r\nSha256=00\r\n')
+        self.assertEqual(self.build(proj), 1)  # segnaposto senza chiave
+
+    def test_old_tool_flags_rejected(self):
         self.build(self.exe)
         proj = os.path.join(self.projects, 'py-TestApp')
         pl.IniWrite(os.path.join(proj, 'build.ini'), 'Build', 'BuildMozilla', 'true')
-        fake = os.path.join(self.d, 'build_mozilla.exe')
-        write(fake, b'MZ build_mozilla')
-        old = cb.build_mozilla_exe
-        cb.build_mozilla_exe = lambda compile_ok=True: fake
-        try:
-            self.clear_out()
-            self.assertEqual(self.build(proj), 0)
-        finally:
-            cb.build_mozilla_exe = old
-        z = zipfile.ZipFile(self.dist_zip())
-        names = z.namelist()
-        self.assertEqual(z.read('Lib/Mozilla/TestApp/build_mozilla.exe'), b'MZ build_mozilla')
-        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)  # il programma arriva da build_mozilla
-        self.assertIn('Bin/TestApp/', names)
-        self.assertIn('build_mozilla.exe', z.read('ReadMe/release.txt').decode('utf-8-sig'))
-        self.assertIn('py-Launcher/build_mozilla.py', zipfile.ZipFile(self.source_zip()).namelist())
-
-    def test_build_lazarus_package(self):
-        self.build(self.exe)
-        proj = os.path.join(self.projects, 'py-TestApp')
-        pl.IniWrite(os.path.join(proj, 'build.ini'), 'Build', 'BuildLazarus', 'true')
-        fake = os.path.join(self.d, 'build_lazarus.exe')
-        write(fake, b'MZ build_lazarus')
-        old = cb.build_lazarus_exe
-        cb.build_lazarus_exe = lambda compile_ok=True: fake
-        try:
-            self.clear_out()
-            self.assertEqual(self.build(proj), 0)
-        finally:
-            cb.build_lazarus_exe = old
-        z = zipfile.ZipFile(self.dist_zip())
-        names = z.namelist()
-        self.assertEqual(z.read('Lib/Lazarus/build_lazarus.exe'), b'MZ build_lazarus')
-        self.assertIn('Lib/', names)
-        self.assertNotIn('Lib/Mozilla/', names)
-        self.assertNotIn('Bin/TestApp/' + cb.BIN_README, names)
-        release = z.read('ReadMe/release.txt').decode('utf-8-sig')
-        self.assertIn('Lib\\Lazarus\\build_lazarus.exe', release)
-        self.assertIn('SourceForge', release)
-        sources = zipfile.ZipFile(self.source_zip()).namelist()
-        self.assertIn('py-Launcher/build_lazarus.py', sources)
-        self.assertIn('py-Launcher/build_mozilla.py', sources)  # build_lazarus lo importa
-
+        self.clear_out()
+        self.assertEqual(self.build(proj), 1)
     def test_launcher_sources_exist(self):
         for rel in cb.LAUNCHER_SOURCES:
             self.assertTrue(os.path.isfile(os.path.join(REPO, *rel.split('/'))), rel)
