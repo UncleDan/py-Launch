@@ -133,7 +133,8 @@ build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
 
 `alternative-icons\` also holds color variants of the default icon
 (`<color>_<letter>`, for example `build.bat verde_B`), each with its `.svg` and
-a 16–256 px `.ico`.
+a 16–256 px `.ico`. The `<color>_<letter>_pieno` variants have a solid
+rounded-corner background in that color, with the drive in faded gray.
 
 The BAT:
 

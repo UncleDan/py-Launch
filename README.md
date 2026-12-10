@@ -146,6 +146,8 @@ Cosa fa il BAT:
   `build.bat NomeIcona`: le icone winPenPack `pen` e `xdrive` e le varianti
   colore di `icon\default.svg` (`<colore>_<lettera>`, per esempio
   `build.bat verde_B`), ognuna con il suo `.svg` e il `.ico` da 16 a 256 px.
+  Le varianti `<colore>_<lettera>_pieno` hanno invece lo sfondo pieno del
+  colore, con angoli arrotondati, e la chiavetta in grigio sbiadito.
 
 ### Test
 
