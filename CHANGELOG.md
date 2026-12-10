@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.2 (2026-12-10)
+
+- Icone alternative con sfondo pieno in `alternative-icons\`
+  (`<colore>_<lettera>_pieno.svg` e `.ico`, da 16 a 256 px): quadrato del
+  colore con angoli arrotondati e la chiavetta di `icon\default.svg` in grigio
+  sbiadito. Si scelgono con `build.bat <nome>`.
+- README: dopo il titolo, una parte comune a py-PenPack, py-Launcher,
+  py-Software e SourceForge (icone, link, descrizione e crediti in italiano e
+  inglese). Il README per SourceForge ha la stessa parte comune.
+- Nessuna modifica al funzionamento del launcher.
+
 ## 1.2.1 (2026-12-10)
 
 - build_app 1.0.1: la cartella del programma (`Bin\<Nome>`) eredita di nuovo i

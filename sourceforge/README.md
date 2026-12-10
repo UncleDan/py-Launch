@@ -1,7 +1,38 @@
 # py-PenPack
 
-**Programmi portatili per Windows 10/11 a 64 bit, avviati da py-Launcher.**
-*Portable programs for 64-bit Windows 10/11, started by py-Launcher.*
+<p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
+<i>Portable programs for 64-bit Windows 10/11</i></p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/blu_S_pieno.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O_pieno.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B_pieno.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
+    <td align="center" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R_pieno.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+  </tr>
+</table>
+
+Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
+lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
+sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4; il menu
+py-PenPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
+
+*Each program starts from its own folder, even on a USB stick, and keeps its
+settings, profile and data there, without installation. The `py-<Name>.exe`
+launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
+py-PenPack menu, a Python clone of the winPenPack menu, gathers and starts
+them.*
+
+> Basato sul lavoro del progetto [winPenPack](http://www.winpenpack.com/)
+> (Danilo Leggieri, Gabriele Tittonel e winPenPack Development Team); non è un
+> prodotto ufficiale di winPenPack. Codice scritto con l'assistenza di un'IA
+> (Claude) e verificato con test automatici.
+>
+> *Based on the work of the winPenPack project; not an official winPenPack
+> product. Code written with the help of an AI (Claude) and checked with
+> automated tests.*
+
+---
 
 [Italiano](#italiano) · [English](#english)
 
@@ -9,16 +40,10 @@
 
 ## Italiano
 
-py-PenPack raccoglie launcher portatili nello stile di winPenPack: ogni
-pacchetto avvia un programma tenendo impostazioni, profilo e dati nella propria
-cartella (`User\`, `Documents\`, `Downloads\`), senza installazione. I launcher
-sono compilati con [py-Launcher](https://github.com/UncleDan/py-Launcher),
-clone Python di X-Launcher 1.5.4.
-
 ### File
 
-Una cartella per programma (per esempio `py-VideoLAN/`), con due zip per
-revisione:
+In `py-Software/` una cartella per programma (per esempio `py-VideoLAN/`),
+con due zip per revisione:
 
 | File | Contenuto |
 |---|---|
@@ -32,31 +57,19 @@ Quando il programma ha bisogno di un file di traduzione separato, il pacchetto
 include l'italiano: per esempio `py-WinSCP` contiene
 `Bin\WinSCP\Translations\WinSCP.it`.
 
-### Sorgenti e licenze
+### Licenze
 
-- Sorgenti: [py-Launcher](https://github.com/UncleDan/py-Launcher) (launcher e
-  strumenti di build) e [py-Software](https://github.com/UncleDan/py-Software)
-  (un progetto per programma) su GitHub.
 - py-Launcher è distribuito con licenza GNU GPL v2. Ogni programma incluso
   mantiene la propria licenza, indicata in `ReadMe\release.txt`.
-- Basato sul lavoro del progetto [winPenPack](http://www.winpenpack.com/)
-  (Danilo Leggieri, Gabriele Tittonel e winPenPack Development Team). Non è un
-  prodotto ufficiale di winPenPack.
 
 ---
 
 ## English
 
-py-PenPack collects winPenPack-style portable launchers: each package starts a
-program keeping settings, profile and data in its own folder (`User\`,
-`Documents\`, `Downloads\`), without installing anything. The launchers are
-built with [py-Launcher](https://github.com/UncleDan/py-Launcher), a Python
-clone of X-Launcher 1.5.4.
-
 ### Files
 
-One folder per program (for example `py-VideoLAN/`), with two zips per
-revision:
+In `py-Software/`, one folder per program (for example `py-VideoLAN/`), with
+two zips per revision:
 
 | File | Content |
 |---|---|
@@ -69,13 +82,7 @@ revision:
 When the program needs a separate translation file, the package includes
 Italian: for example `py-WinSCP` ships `Bin\WinSCP\Translations\WinSCP.it`.
 
-### Source and licences
+### Licences
 
-- Source: [py-Launcher](https://github.com/UncleDan/py-Launcher) (launcher and
-  build tools) and [py-Software](https://github.com/UncleDan/py-Software) (one
-  project per program) on GitHub.
 - py-Launcher is released under the GNU GPL v2. Each included program keeps its
   own licence, stated in `ReadMe\release.txt`.
-- Based on the work of the [winPenPack](http://www.winpenpack.com/) project
-  (Danilo Leggieri, Gabriele Tittonel and winPenPack Development Team). Not an
-  official winPenPack product.
