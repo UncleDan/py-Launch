@@ -297,6 +297,25 @@ class TestIntegration(unittest.TestCase):
         lz.Root = self.d
         self.assertEqual(lz._RunWait('.\\nonexistent.exe', self.d), 3)
 
+    def test_first_run_error_text(self):
+        lz = pl.Launcher(os.path.join(self.d, 'py-Test.exe'), [])
+        self.assertEqual(lz._FirstRunErrorText(), '')  # nessun RunFile eseguito
+        # RunFile inesistente (Lib del pacchetto non copiata)
+        tool = os.path.join(self.d, 'Lib', 'App', 'build_app.exe')
+        self.assertEqual(lz._RunWait(tool + '|--dest x', self.d), 3)
+        self.assertIn('File non trovato:\r\n' + tool, lz._FirstRunErrorText())
+        self.assertIn('Lib', lz._FirstRunErrorText(False))
+        # build_app uscito con un codice noto
+        lz.py_last_run = (tool, 5, 0)
+        self.assertEqual(lz._FirstRunErrorText(),
+                         'build_app.exe è terminato con codice 5:\r\nprogramma aperto: chiudilo e riprova')
+        lz.py_last_run = (tool, 2, 0)
+        self.assertIn('download failed', lz._FirstRunErrorText(False))
+        # altro programma: solo il codice
+        cmd = os.path.join(os.environ['WINDIR'], 'System32', 'cmd.exe')
+        self.assertEqual(lz._RunWait(cmd + '|/c exit 7', self.d), 4)
+        self.assertEqual(lz._FirstRunErrorText(), 'cmd.exe è terminato con codice 7')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -17,6 +17,11 @@
 - `build_app` riconosce le cartelle `Bin` già preparate da `build_mozilla` e
   `build_lazarus`, quindi non riscarica la stessa versione. I pacchetti già
   pubblicati restano validi con i loro exe.
+- Messaggio "Errore durante la prima esecuzione" più preciso: indica il file
+  di `RunFile` non trovato (per esempio `Lib\<Nome>\build_app.exe` non copiato
+  insieme al launcher) oppure il codice di uscita del programma, con la
+  spiegazione per i codici di `build_app` (download, firma, estrazione,
+  programma aperto). Il dettaglio va anche nel file di debug.
 ## 1.1.1 (2026-12-09)
 
 - Nuova icona predefinita `icon\default.ico`, generata da `icon\default.svg`:

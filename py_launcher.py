@@ -2277,6 +2277,7 @@ class Launcher:
             code, err = RunWait(ste)
         else:
             code, err = RunWait(EnvGet('COMSPEC') + ' /c ' + ste, '', SW_HIDE)
+        self.py_last_run = (filepath, code, err)  # per il messaggio di errore del primo avvio
         if err:
             return 3
         if code != 0:
@@ -2547,12 +2548,44 @@ class Launcher:
                 elif k == 'filemove':
                     self._FileMove(val)
                 elif k == 'runfile':
+                    self.py_last_run = None
                     if self._RunWait(val, self.Root):
                         return 3
         IniWrite(self.ScriptIni, 'Options', 'FirstRun', 'false')
         IniWrite(self.TempLog, 'Status', 'FirstRun', 'false')
         self._DebugWrite('[FirstRunOperations] : executed ')
         return 0
+
+    # Codici di uscita di build_app (e di build_mozilla/build_lazarus della 1.1)
+    py_tool_errors = {
+        1: ('ricetta o parametri non validi', 'invalid recipe or parameters'),
+        2: ('download non riuscito: controlla la connessione', 'download failed: check the connection'),
+        3: ('firma digitale o hash non validi', 'invalid digital signature or hash'),
+        4: ('estrazione non riuscita', 'extraction failed'),
+        5: ('programma aperto: chiudilo e riprova', 'program is open: close it and retry'),
+    }
+
+    def _FirstRunErrorText(self, it=True):
+        """Dettaglio dell'errore del primo avvio (vuoto se non e' un RunFile)."""
+        last = getattr(self, 'py_last_run', None)
+        if not last:
+            return ''
+        path, code, err = last
+        name = os.path.basename(path)
+        if err and not os.path.isfile(path):
+            if it:
+                return 'File non trovato:\r\n' + path + '\r\n(manca la cartella Lib del pacchetto?)'
+            return 'File not found:\r\n' + path + '\r\n(is the Lib folder of the package missing?)'
+        if err:
+            return ('Impossibile avviare:\r\n' if it else 'Cannot start:\r\n') + path
+        if it:
+            text = name + ' è terminato con codice ' + str(code)
+        else:
+            text = name + ' exited with code ' + str(code)
+        stem = alower(os.path.splitext(name)[0])
+        if stem in ('build_app', 'build_mozilla', 'build_lazarus') and code in self.py_tool_errors:
+            text += ':\r\n' + self.py_tool_errors[code][0 if it else 1]
+        return text
 
     def _SystemLanguage(self, sLang):
         sLang = EnvGet('LANG')
@@ -2953,11 +2986,14 @@ class Launcher:
         # First Run Operations
         if ieq(self.FirstRun, 'true'):
             if self._FirstRun() != 0:
-                self._DebugWrite('[FirstRunOperations] : error')
-                if ieq(self.Lang, 'it'):
-                    msg = '"' + self.py_script_name + '"\r\nErrore durante la prima esecuzione\r\nSi prega di riprovare'
+                it = ieq(self.Lang, 'it')
+                detail = self._FirstRunErrorText(it)
+                self._DebugWrite('[FirstRunOperations] : error ' + detail.replace('\r\n', ' '))
+                detail = ('\r\n\r\n' + detail + '\r\n') if detail else '\r\n'
+                if it:
+                    msg = '"' + self.py_script_name + '"\r\nErrore durante la prima esecuzione' + detail + 'Si prega di riprovare'
                 else:
-                    msg = '"' + self.py_script_name + '"\r\nError during first run operations\r\nPlease retry'
+                    msg = '"' + self.py_script_name + '"\r\nError during first run operations' + detail + 'Please retry'
                 MsgBox(48, self.ScriptName, msg)
                 self.Exit(3)
 
