@@ -5,39 +5,39 @@
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/icon/default.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-PortaPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/icon/default.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
     <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
     <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-PortaPack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
   </tr>
 </table>
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
 sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4; il menu
-py-PenPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
+py-PortaPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
 launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
-py-PenPack menu, a Python clone of the winPenPack menu, gathers and starts
+py-PortaPack menu, a Python clone of the winPenPack menu, gathers and starts
 them.*
 
-> py-Launcher e py-PenPack sono cloni Python indipendenti di X-Launcher e del
+> py-Launcher e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
 > ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
 > verificato con test automatici.
 >
-> *py-Launcher and py-PenPack are independent Python clones of X-Launcher and
+> *py-Launcher and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
 > winPenPack project. They are not official winPenPack products. Code written
 > with the help of an AI (Claude) and checked with automated tests.*
 
 ---
 
-**py-Launcher** — *The Universal Launcher!* Il launcher di py-PenPack, clone
+**py-Launcher** — *The Universal Launcher!* Il launcher di py-PortaPack, clone
 Python di X-Launcher 1.5.4. · [English version](README.en.md)
 
 > **Progetto "bytecoded"**: l'eseguibile distribuito contiene **solo bytecode
@@ -50,7 +50,7 @@ Python di X-Launcher 1.5.4. · [English version](README.en.md)
 
 ## Cos'è
 
-py-Launcher è il launcher di py-PenPack. Rende portatile un programma
+py-Launcher è il launcher di py-PortaPack. Rende portatile un programma
 Windows: prima dell'avvio prepara cartelle, file, variabili d'ambiente e
 chiavi di registro, poi lancia il programma e alla chiusura ripulisce tutto.
 
@@ -217,23 +217,23 @@ winPenPack: icona, splash e INI del programma, proprietà dell'exe prese
 dall'INI, zip con o senza il programma.
 
 ```bat
-build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
+build_custom.bat C:\py-PortaPack-test\Bin\Zen\zen.exe
 ```
 
 Come procurarsi i file del programma (zip o installer), completare il progetto
 e quando si può includere il programma: vedi [CUSTOM_BUILD.md](CUSTOM_BUILD.md).
 I pacchetti pronti si scaricano da
-[SourceForge](https://sourceforge.net/projects/py-penpack/files/).
+[SourceForge](https://sourceforge.net/projects/py-PortaPack/files/).
 
 ## Differenze volute rispetto all'originale
 
 - Nomi INI, parametro, variabile d'ambiente e file `.cfg` esistono in doppio
   (`py-` / `X-`), con priorità a `py-`.
 - JavaGet: il download è disattivato (vedi sopra).
-- I messaggi citano **py-PenPack** al posto di winPenPack: il fumetto
-  dell'area di notifica ("Software made portable with py-PenPack
-  Technology", con il link a https://github.com/UncleDan/py-PenPack) e il
-  titolo "py-PenPack Java Installer".
+- I messaggi citano **py-PortaPack** al posto di winPenPack: il fumetto
+  dell'area di notifica ("Software made portable with py-PortaPack
+  Technology", con il link a https://github.com/UncleDan/py-PortaPack) e il
+  titolo "py-PortaPack Java Installer".
 - La finestra di splash usa GDI+, quindi accetta anche PNG oltre a
   JPG/BMP/GIF. Le dimensioni vengono calcolate con lo stesso algoritmo
   dell'originale.
