@@ -12,3 +12,5 @@ alternative-icons/*
 # varianti colore dell'icona predefinita: <colore>_<lettera>.svg/.ico
 !alternative-icons/*_[A-Z].svg
 !alternative-icons/*_[A-Z].ico
+!alternative-icons/*_[A-Z]_pieno.svg
+!alternative-icons/*_[A-Z]_pieno.ico
