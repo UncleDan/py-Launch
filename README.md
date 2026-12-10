@@ -1,27 +1,46 @@
 # py-Launcher 1.2.1
 
-**Il launcher di [py-PenPack](https://github.com/UncleDan/py-PenPack)** —
-*The Universal Launcher!* Clone Python di X-Launcher 1.5.4.
+<p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
+<i>Portable programs for 64-bit Windows 10/11</i></p>
 
-> **Progetto "vibe coded"**: il codice è stato scritto con l'assistenza di un'IA
-> (Claude), partendo dai sorgenti AutoIt originali e verificandolo con test
-> automatici. Non è un prodotto ufficiale del progetto winPenPack originale.
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/blu_S_pieno.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il progetto e il menu dei programmi<br><i>the project and the program menu</i></td>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O_pieno.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B_pieno.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
+    <td align="center" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R_pieno.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+  </tr>
+</table>
+
+Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
+lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
+sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4.
+
+*Each program starts from its own folder, even on a USB stick, and keeps its
+settings, profile and data there, without installation. The `py-<Name>.exe`
+launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4.*
+
+> Basato sul lavoro del progetto [winPenPack](http://www.winpenpack.com/)
+> (Danilo Leggieri, Gabriele Tittonel e winPenPack Development Team); non è un
+> prodotto ufficiale di winPenPack. Codice scritto con l'assistenza di un'IA
+> (Claude) e verificato con test automatici.
+>
+> *Based on the work of the winPenPack project; not an official winPenPack
+> product. Code written with the help of an AI (Claude) and checked with
+> automated tests.*
+
+---
+
+**py-Launcher** — *The Universal Launcher!* Il launcher di py-PenPack, clone
+Python di X-Launcher 1.5.4. · [English version](README.en.md)
 
 > **Progetto "bytecoded"**: l'eseguibile distribuito contiene **solo bytecode
 > Python** (`.pyc`), non il sorgente. `build.bat` compila `py_launcher.py` con
 > PyInstaller in un unico `.exe` monolitico, che include l'interprete Python e
 > il bytecode del programma.
 
-[English version](README.en.md)
-
 **Download:** py-Launcher dalle
-[release di GitHub](https://github.com/UncleDan/py-Launcher/releases); i
-launcher pronti dei programmi (py-VideoLAN, py-Zen, …) su
-[SourceForge](https://sourceforge.net/projects/py-penpack/files/). I sorgenti
-restano su GitHub: py-Launcher qui, i progetti dei programmi in
-[py-Software](https://github.com/UncleDan/py-Software).
-
----
+[release di GitHub](https://github.com/UncleDan/py-Launcher/releases).
 
 ## Cos'è
 
