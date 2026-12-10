@@ -5,7 +5,7 @@
 
 <table align="center">
   <tr>
-    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/blu_S_pieno.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il progetto e il menu dei programmi<br><i>the project and the program menu</i></td>
+    <td align="center" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/blu_S_pieno.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
     <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O_pieno.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
     <td align="center" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B_pieno.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
     <td align="center" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R_pieno.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
@@ -14,11 +14,14 @@
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
-sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4.
+sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4; il menu
+py-PenPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
-launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4.*
+launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
+py-PenPack menu, a Python clone of the winPenPack menu, gathers and starts
+them.*
 
 > Basato sul lavoro del progetto [winPenPack](http://www.winpenpack.com/)
 > (Danilo Leggieri, Gabriele Tittonel e winPenPack Development Team); non è un
