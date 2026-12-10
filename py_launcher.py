@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ------------------------------------------------------------------------------
 #
-#                py-Launcher 1.2.1 - The Universal Launcher! (py-PenPack)
+#                py-Launcher 1.2.2 - The Universal Launcher! (py-PenPack)
 #
 # ------------------------------------------------------------------------------
 #
@@ -53,7 +53,7 @@ import threading
 import time
 from ctypes import wintypes as wt
 
-PY_LAUNCHER_VERSION = '1.2.1'
+PY_LAUNCHER_VERSION = '1.2.2'
 ORIGINAL_VERSION = '1.5.4'  # X-Launcher clonato
 AUTOIT_VERSION = '3.2.12.1'
 

@@ -1,4 +1,4 @@
-# py-Launcher 1.2.1
+# py-Launcher 1.2.2
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
