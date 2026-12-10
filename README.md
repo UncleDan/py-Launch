@@ -23,14 +23,17 @@ launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
 py-PenPack menu, a Python clone of the winPenPack menu, gathers and starts
 them.*
 
-> Basato sul lavoro del progetto [winPenPack](http://www.winpenpack.com/)
-> (Danilo Leggieri, Gabriele Tittonel e winPenPack Development Team); non è un
-> prodotto ufficiale di winPenPack. Codice scritto con l'assistenza di un'IA
-> (Claude) e verificato con test automatici.
+> py-Launcher e py-PenPack sono cloni Python indipendenti di X-Launcher e del
+> menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
+> [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
+> Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
+> ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
+> verificato con test automatici.
 >
-> *Based on the work of the winPenPack project; not an official winPenPack
-> product. Code written with the help of an AI (Claude) and checked with
-> automated tests.*
+> *py-Launcher and py-PenPack are independent Python clones of X-Launcher and
+> of the winPenPack menu (winPenPack Net Menu), based on the work of the
+> winPenPack project. They are not official winPenPack products. Code written
+> with the help of an AI (Claude) and checked with automated tests.*
 
 ---
 
