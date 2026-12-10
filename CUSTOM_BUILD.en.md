@@ -76,75 +76,90 @@ python tools\extract_mar.py windows.mar C:\py-PenPack-test\Bin\Zen
 `--list` lists the files without extracting them. The script does not verify the
 package signature: download it from the official page only. Then go to step 2.
 
-### Case D: Mozilla program downloaded on first start (example: Thunderbird)
+### Case D: program downloaded on first start (examples: Firefox, Thunderbird, Lazarus)
 
-For Mozilla programs you can do as the winPenPack packages did: the package does
-not contain the program but `Lib\Mozilla\<Name>\build_mozilla.exe`, which on the
-launcher's first start downloads the official installer, checks its digital
-signature (Mozilla Corporation), extracts its files with `/ExtractDir`
-(installing nothing) and puts them into `Bin\<Name>\`. It also disables
-automatic updates with `distribution\policies.json`.
+You can do as the winPenPack Mozilla packages did: the package does not contain
+the program but `Lib\<Name>\build_app.exe` with its recipe
+`Lib\<Name>\build_app.ini`. On the launcher's first start `build_app` downloads
+the program from the official site, checks its digital signature or SHA-256
+hash, extracts its files without installing anything and puts them in
+`Bin\<Name>\`.
 
-In the project:
+The recipe is the `[Download]` section of the project's `build.ini` (with
+`Download=true` in `[Build]` and usually `WithBin=false`); `build_custom.bat`
+copies it into the package as `build_app.ini`. Example for Firefox:
 
-- `build.ini`: `BuildMozilla=true` (and usually `WithBin=false`);
-- program INI:
-  ```ini
-  [FirstRunOperations]
-  RunFile=$Lib$\Mozilla\$AppName$\build_mozilla.exe|--product thunderbird --version 162.0 --lang it --dest "$Bin$\$AppName$"
+```ini
+[Build]
+WithBin=false
+FreeGraphics=false
+Download=true
 
-  [Options]
-  FirstRun=true
-  ```
-
-If the version is already there `build_mozilla` does nothing, so several copies
-of the launcher (different profiles) can share `Bin\<Name>\`. To update, change
-`--version` and set `FirstRun=true` again. `build_mozilla.exe` is compiled from
-`build_mozilla.py` (source in py-Launcher). The same tool can prepare the
-project:
-
-```bat
-python build_mozilla.py --version 162.0 --dest C:\py-PenPack-test\Bin\Thunderbird
-build_custom.bat C:\py-PenPack-test\Bin\Thunderbird\thunderbird.exe
+[Download]
+Version=162.0
+Lang=it
+Url=https://download-installer.cdn.mozilla.net/pub/firefox/releases/{Version}/win64/{Lang}/Firefox%20Setup%20{Version}.exe
+Signer=Mozilla Corporation
+Extract=mozilla
+Exe=firefox.exe
+DisableUpdates=true
 ```
 
-### Case E: Lazarus downloaded on first start
+and for Lazarus (with Free Pascal):
 
-Like case D, but for [Lazarus](https://www.lazarus-ide.org/) (with Free
-Pascal). The package contains `Lib\Lazarus\build_lazarus.exe`, which on first
-start downloads the official 64-bit Windows installer from SourceForge
-(`lazarus-<version>-fpc-<fpc>-win64.exe`), checks its digital signature
-(Stichting Programming Free Pascal & Lazarus Foundation) and extracts its files
-into `Bin\Lazarus\` without installing anything.
-
-The installer is an Inno Setup one: files are extracted with
-[innoextract](https://constexpr.org/innoextract/). `build_lazarus` uses
-`innoextract.exe` if it finds it next to itself, otherwise it downloads release
-1.9 from GitHub and checks its SHA-256 hash: the package does not contain it.
-The SourceForge `lazarus-<version>-0.zip` is not used: it holds only the Lazarus
-source, without binaries or FPC.
-
-In the project:
-
-- `build.ini`: `BuildLazarus=true` (and `WithBin=false`);
-- program INI:
-  ```ini
-  [FirstRunOperations]
-  RunFile=$Lib$\Lazarus\build_lazarus.exe|--version 4.8 --fpc 3.2.2 --dest "$Bin$\$AppName$"
-
-  [Options]
-  FirstRun=true
-  ```
-
-The extracted version is written to `Bin\Lazarus\py-PenPack_build_lazarus.txt`:
-if it matches, `build_lazarus` does nothing. To update, change
-`--version`/`--fpc` and set `FirstRun=true` again. To prepare the project:
-
-```bat
-python build_lazarus.py --version 4.8 --dest C:\py-PenPack-test\Bin\Lazarus
-build_custom.bat C:\py-PenPack-test\Bin\Lazarus\lazarus.exe
+```ini
+[Download]
+Version=4.8
+Fpc=3.2.2
+Url=https://downloads.sourceforge.net/project/lazarus/Lazarus%20Windows%2064%20bits/Lazarus%20{Version}/lazarus-{Version}-fpc-{Fpc}-win64.exe
+Signer=Stichting Programming Free Pascal & Lazarus Foundation
+Extract=inno
+Exe=lazarus.exe
 ```
 
+Keys:
+
+| Key | Meaning |
+|---|---|
+| `Version` | version to download (required); also becomes the INI's `Soft.Version` and appears in the zip name |
+| `Url` | address (required); `{Key}` is replaced with the value of any key of the section, even a made-up one (`Lang`, `Fpc`, …) |
+| `Signer` | expected Authenticode signer of the installer |
+| `Sha256` | expected SHA-256 hash of the downloaded file (at least one of `Signer` and `Sha256` is needed) |
+| `Extract` | `mozilla` (Mozilla installer, `/ExtractDir`, `core` folder), `inno` (Inno Setup installer, with [innoextract](https://constexpr.org/innoextract/), `app` folder), `zip` (if everything is in one folder, that folder is used), `exe` (single file, copied as `Exe`) |
+| `SubDir` | folder to take inside the extracted files, instead of the default one |
+| `Exe` | program executable, relative to `Bin\<Name>\` (required) |
+| `DisableUpdates` | `true`: turns off automatic updates (Mozilla: `distribution\policies.json`) |
+
+For `Extract=inno`, `build_app` uses `innoextract.exe` if it finds it next to
+itself, otherwise it downloads release 1.9 from GitHub and checks its SHA-256
+hash: the package does not contain it.
+
+In the program's INI:
+
+```ini
+[FirstRunOperations]
+RunFile=$Lib$\$AppName$\build_app.exe|--dest "$Bin$\$AppName$"
+
+[Options]
+FirstRun=true
+```
+
+What was extracted is written to `Bin\<Name>\py-PenPack_build_app.txt`: if it
+matches the recipe `build_app` does nothing, so several copies of the launcher
+(different profiles) can share `Bin\<Name>\`. To update, change `Version` in
+`build_app.ini` and set `FirstRun=true` again. `build_app.exe` is compiled from
+`build_app.py` (source in py-Launcher). The same tool can prepare the project:
+
+```bat
+python build_app.py --recipe ..\py-Software\py-Firefox\build.ini --dest C:\py-PenPack-test\Bin\Firefox
+build_custom.bat C:\py-PenPack-test\Bin\Firefox\firefox.exe
+```
+
+Up to 1.1.1 there were `build_mozilla` and `build_lazarus`, with the
+`BuildMozilla`/`BuildLazarus` options in `build.ini`: they are no longer
+supported and must be replaced with `Download=true` and the recipe. Packages
+already published keep working with their own exes, and `build_app` recognizes
+`Bin` folders already prepared by those tools.
 Note: an installed program may write settings to the registry or to
 `%AppData%`. To make it truly portable the INI must move them (`[Environment]`,
 `[Functions]`, `[WriteToReg]`, `[RunAfter]` sections): starting from the

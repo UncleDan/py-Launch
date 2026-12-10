@@ -13,7 +13,8 @@ Con un eseguibile crea, se non esiste, la cartella progetto py-<AppName>:
     py-<AppName>\\files\\x-default       (facoltativo) file copiato in Temp all'avvio
     py-<AppName>\\ReadMe\\*              (facoltativo) note aggiunte allo zip
     py-<AppName>\\build.ini             impostazioni di build (non distribuite):
-                                       WithBin, FreeGraphics
+                                       WithBin, FreeGraphics, Download e la
+                                       ricetta [Download] di build_app
 
 poi compila il launcher con quell'icona, lo splash e x-default, e con le
 proprieta' dell'exe prese dall'INI (come wPP: "Ini Rev N"). Con una cartella
@@ -57,6 +58,7 @@ sys.path.insert(0, REPO)
 
 import py_launcher as pl  # noqa: E402
 import py_iconextract as ie  # noqa: E402
+import build_app as ba  # noqa: E402
 
 PREFIX = 'py-'
 
@@ -82,29 +84,30 @@ WithBin={with_bin}
 ; true: icona e splash sono liberi e vanno anche nello zip dei sorgenti.
 ; false (per esempio loghi registrati): esclusi dai sorgenti.
 FreeGraphics=false
-; true: programma Mozilla scaricato al primo avvio; lo zip include
-; Lib\\Mozilla\\<Nome>\\build_mozilla.exe (vedi [FirstRunOperations] nell'INI).
-BuildMozilla=false
-; true: Lazarus scaricato al primo avvio; lo zip include
-; Lib\\Lazarus\\build_lazarus.exe (vedi [FirstRunOperations] nell'INI).
-BuildLazarus=false
-"""
-BUILD_MOZILLA = 'build_mozilla'
-BUILD_LAZARUS = 'build_lazarus'
+; true: il programma non e' nel pacchetto, lo scarica build_app al primo
+; avvio secondo la ricetta [Download] qui sotto. Lo zip include
+; Lib\\<Nome>\\build_app.exe e build_app.ini (vedi [FirstRunOperations]).
+Download=false
 
-# Strumenti che scaricano il programma al primo avvio (al posto di Bin nello zip):
-# cartella nello zip, descrizione dell'exe, da dove scaricano (it, en).
-TOOLS = {
-    BUILD_MOZILLA: ('Lib/Mozilla/{app}/', 'prepara un programma Mozilla',
-                    'sito ufficiale di Mozilla', 'official Mozilla site'),
-    BUILD_LAZARUS: ('Lib/Lazarus/', 'prepara Lazarus',
-                    'progetto Lazarus su SourceForge', 'Lazarus project on SourceForge'),
-}
+; Ricetta di build_app (solo con Download=true), per esempio:
+;[Download]
+;Version=162.0
+;Lang=it
+;Url=https://download-installer.cdn.mozilla.net/pub/firefox/releases/{{Version}}/win64/{{Lang}}/Firefox%20Setup%20{{Version}}.exe
+;Signer=Mozilla Corporation
+;Extract=mozilla
+;Exe=firefox.exe
+;DisableUpdates=true
+"""
+BUILD_APP = 'build_app'
+BUILD_APP_DESC = 'prepara un programma da una ricetta'
+# Opzioni di build.ini della 1.1, sostituite da Download=true + [Download]
+OLD_TOOL_FLAGS = ('BuildMozilla', 'BuildLazarus')
 
 # Sorgenti di py-Launcher messi nello zip dei sorgenti di un launcher
 # personalizzato: bastano (con Python) per ricompilarlo con build_custom.bat.
 LAUNCHER_SOURCES = [
-    'py_launcher.py', 'py_iconextract.py', 'build_mozilla.py', 'build_lazarus.py', 'build_custom.bat',
+    'py_launcher.py', 'py_iconextract.py', 'build_app.py', 'build_custom.bat',
     'requirements-build.txt',
     'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
@@ -262,6 +265,31 @@ def create_project(exe, projects, name=None, icon_index=1, today=None, with_bin=
     return project, program_dir
 
 
+def recipe_text(build_ini):
+    """build_app.ini per il pacchetto: la sezione [Download] di build.ini, cosi'
+    com'e' (commenti compresi), con un'intestazione."""
+    with open(build_ini, 'rb') as f:
+        raw = f.read()
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        text = raw.decode('mbcs')
+    out, inside = [], False
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith('[') and s.endswith(']'):
+            inside = s[1:-1].strip().lower() == ba.SECTION.lower()
+        if inside:
+            out.append(line.rstrip())
+    while out and not out[-1]:
+        out.pop()
+    head = ['; Ricetta di build_app: cosa scaricare al primo avvio e come estrarlo.',
+            '; Per aggiornare il programma cambia Version (ed eventualmente le altre',
+            '; chiavi), poi rimetti FirstRun=true nell\'INI del launcher oppure lancia',
+            '; build_app.exe --dest <Bin\\Nome>.', '']
+    return ('\r\n'.join(head + out) + '\r\n').encode('utf-8')
+
+
 def read_project(project):
     project = os.path.abspath(project.rstrip('\\/'))
     base = os.path.basename(project)
@@ -291,9 +319,24 @@ def read_project(project):
     flag = lambda k: pl.IniRead(build_ini, 'Build', k, 'false').strip().lower() == 'true'  # noqa: E731
     info['with_bin'] = flag('WithBin')
     info['free_graphics'] = flag('FreeGraphics')
-    info['build_mozilla'] = flag('BuildMozilla')
-    info['build_lazarus'] = flag('BuildLazarus')
-    info['tool'] = BUILD_MOZILLA if info['build_mozilla'] else BUILD_LAZARUS if info['build_lazarus'] else None
+    old = [k for k in OLD_TOOL_FLAGS if flag(k)]
+    if old:
+        raise BuildError('%s in "%s" non e\' piu\' supportato da py-Launcher %s: usa Download=true '
+                         'e la ricetta [Download] (vedi CUSTOM_BUILD.md).'
+                         % ('/'.join(old), build_ini, pl.PY_LAUNCHER_VERSION))
+    info['download'] = flag('Download')
+    info['recipe'] = None
+    if info['download']:
+        try:
+            info['recipe'] = ba.check_recipe(ba.read_ini_section(build_ini), ' in "%s"' % build_ini)
+        except ba.BuildError as e:
+            raise BuildError(str(e))
+        info['recipe_text'] = recipe_text(build_ini)
+        # la versione del programma e' scritta solo nella ricetta
+        if info['soft_version'] != info['recipe']['version']:
+            print('Soft.Version = %s (da [Download] in build.ini).' % info['recipe']['version'])
+            pl.IniWrite(ini, 'Version', 'Soft.Version', info['recipe']['version'])
+            info['soft_version'] = info['recipe']['version']
     if not os.path.isfile(info['icon']):
         info['icon'] = os.path.join(REPO, 'icon', 'default.ico')
     return info
@@ -346,14 +389,13 @@ def compile_launcher(info, outdir):
         raise BuildError('Compilazione non riuscita.')
 
 
-def build_tool_exe(tool, compile_ok=True):
+def build_tool_exe(tool=BUILD_APP, compile_ok=True):
     """dist\\tools\\<tool>.exe, compilato (console) se manca o e' piu' vecchio
-    dei sorgenti (build_lazarus usa anche build_mozilla)."""
+    del sorgente."""
     src = os.path.join(REPO, tool + '.py')
-    deps = [src, os.path.join(REPO, BUILD_MOZILLA + '.py')]
     outdir = os.path.join(REPO, 'dist', 'tools')
     exe = os.path.join(outdir, tool + '.exe')
-    if os.path.isfile(exe) and os.path.getmtime(exe) >= max(os.path.getmtime(d) for d in deps):
+    if os.path.isfile(exe) and os.path.getmtime(exe) >= os.path.getmtime(src):
         return exe
     if not compile_ok:
         raise BuildError('Manca "%s" (compilazione disattivata).' % exe)
@@ -363,7 +405,7 @@ def build_tool_exe(tool, compile_ok=True):
     os.makedirs(work, exist_ok=True)
     vfile = os.path.join(work, 'version_info.txt')
     with open(vfile, 'w', encoding='utf-8') as f:
-        f.write(version_resource(tool, 'py-PenPack %s - %s' % (tool, TOOLS[tool][1]),
+        f.write(version_resource(tool, 'py-PenPack %s - %s' % (tool, BUILD_APP_DESC),
                                  'py-PenPack ' + tool, mod.VERSION, mod.VERSION))
     cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console', '--noupx',
            '--name', tool, '--icon', os.path.join(REPO, 'icon', 'default.ico'), '--version-file', vfile,
@@ -374,12 +416,14 @@ def build_tool_exe(tool, compile_ok=True):
     return exe
 
 
-def build_mozilla_exe(compile_ok=True):
-    return build_tool_exe(BUILD_MOZILLA, compile_ok)
+def build_app_exe(compile_ok=True):
+    return build_tool_exe(BUILD_APP, compile_ok)
 
 
-def build_lazarus_exe(compile_ok=True):
-    return build_tool_exe(BUILD_LAZARUS, compile_ok)
+def download_site(url):
+    """Sito da cui build_app scarica il programma (per release.txt)."""
+    import urllib.parse
+    return urllib.parse.urlsplit(url).netloc or url
 
 
 # --- Zip come gli X-Software di wPP --------------------------------------------
@@ -413,19 +457,21 @@ def release_txt(info, with_bin, today):
         '=====================================================================',
         '',
     ]
-    tool = info.get('tool')
-    if not with_bin and tool:
-        lib, _, site_it, site_en = TOOLS[tool]
-        tool_path = (lib.format(app=info['app']) + tool + '.exe').replace('/', '\\')
+    recipe = info.get('recipe')
+    if not with_bin and recipe:
+        tool_path = 'Lib\\%s\\%s.exe' % (info['app'], BUILD_APP)
+        site = download_site(ba.expand(recipe['url'], recipe))
+        check_it = 'la firma digitale' if recipe.get('signer') else 'l\'hash SHA-256'
+        check_en = 'digital signature' if recipe.get('signer') else 'SHA-256 hash'
         lines += [
-            'Il programma non e\' incluso: al primo avvio %s.exe lo scarica dal' % info['name'],
-            '%s (%s), ne' % (site_it, tool_path),
-            'verifica la firma digitale e ne estrae i file in Bin\\%s\\.' % info['app'],
+            'Il programma non e\' incluso: al primo avvio %s.exe lo scarica da' % info['name'],
+            '%s (%s, ricetta in build_app.ini), ne' % (site, tool_path),
+            'verifica %s e ne estrae i file in Bin\\%s\\.' % (check_it, info['app']),
             'Serve una connessione a internet solo la prima volta.',
             '',
             'The program is not included: on first start %s.exe downloads it' % info['name'],
-            'from the %s (%s),' % (site_en, tool_path),
-            'checks its digital signature and extracts it into Bin\\%s\\.' % info['app'],
+            'from %s (%s, recipe in build_app.ini),' % (site, tool_path),
+            'checks its %s and extracts it into Bin\\%s\\.' % (check_en, info['app']),
             'An internet connection is needed only the first time.',
             '',
         ]
@@ -460,12 +506,12 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
     app = info['app']
     entries = [(info['name'] + '.exe', exe), (info['name'] + '.ini', info['ini'])]
     dirs = ['User/%s/' % app, 'ReadMe/']
+    texts = {'ReadMe/release.txt': release_txt(info, with_bin, today)}
     if tool_exe:  # programma scaricato al primo avvio, come i pacchetti Mozilla di wPP
-        tool = info.get('tool') or BUILD_MOZILLA
-        lib = TOOLS[tool][0].format(app=app)
-        parts = lib.strip('/').split('/')
-        dirs += ['/'.join(parts[:i]) + '/' for i in range(1, len(parts) + 1)]
-        entries.append((lib + tool + '.exe', tool_exe))
+        lib = 'Lib/%s/' % app
+        dirs += ['Lib/', lib]
+        entries.append((lib + BUILD_APP + '.exe', tool_exe))
+        texts[lib + ba.RECIPE] = info['recipe_text']
     if with_bin:
         if not program_dir or not os.path.isdir(program_dir):
             raise BuildError('Per --with-bin serve la cartella del programma (--bin): "%s".' % program_dir)
@@ -487,7 +533,7 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
     entries.append(('ReadMe/py-Launcher_license.txt', os.path.join(REPO, 'LICENSE')))
 
     path = os.path.join(outdir, zip_name(info, with_bin))
-    write_zip(path, dirs, entries, {'ReadMe/release.txt': release_txt(info, with_bin, today)})
+    write_zip(path, dirs, entries, texts)
     return path
 
 
@@ -616,11 +662,7 @@ def run(args):
         if with_bin and not info['license']:
             print('Avviso: [Group] License e\' vuota: verificare che la licenza permetta '
                   'di ridistribuire il programma.')
-        tool = None
-        if info['tool'] == BUILD_MOZILLA:
-            tool = build_mozilla_exe(not args.no_compile)
-        elif info['tool'] == BUILD_LAZARUS:
-            tool = build_lazarus_exe(not args.no_compile)
+        tool = build_app_exe(not args.no_compile) if info['download'] and not with_bin else None
         print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool))
         print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
