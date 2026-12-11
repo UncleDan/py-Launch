@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ------------------------------------------------------------------------------
 #
-#              py-IconExtract 1.0 - estrattore di icone (py-PenPack)
+#              py-IconExtract 1.0 - estrattore di icone (py-PortaPack)
 #
 # ------------------------------------------------------------------------------
 #
@@ -19,8 +19,8 @@
 #  esiste, viene creata accanto al programma.
 #
 #  Progetto "vibe coded", distribuito "bytecoded" (exe PyInstaller con solo
-#  bytecode). Licenza GNU General Public License v2, come py-Launcher.
-#  https://github.com/UncleDan/py-Launcher
+#  bytecode). Licenza GNU General Public License v2, come py-Launch.
+#  https://github.com/pyportapack/py-Launch
 #
 #  Codici di uscita: 0 icone estratte, 1 uso errato o file non trovato,
 #  2 il file non contiene icone, 3 errore di lettura o di scrittura.

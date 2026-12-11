@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Crea lo zip di release di py-Launcher.
+"""Crea lo zip di release di py-Launch.
 
 Uso:  python tools\\package_release.py VERSIONE [EXE] [CARTELLA_OUTPUT]
 
-EXE e' py-Launcher.exe (predefinito dist\\py-Launcher.exe); py-IconExtract.exe
+EXE e' py-Launch.exe (predefinito dist\\py-Launch.exe); py-IconExtract.exe
 deve trovarsi nella stessa cartella.
 
 Il contenuto ricalca lo zip originale X-Launcher_1.5.4.zip, adattato a
-py-Launcher:
+py-Launch:
 
-    X-Launcher_1.5.4.zip                py-Launcher_<versione>.zip
+    X-Launcher_1.5.4.zip                py-Launch_<versione>.zip
     --------------------                --------------------------
-    X-Launcher.exe                      py-Launcher.exe
-    X-Launcher.ini (INI predefinito)    py-Launcher.ini (stesso INI, byte per byte)
+    X-Launcher.exe                      py-Launch.exe
+    X-Launcher.ini (INI predefinito)    py-Launch.ini (stesso INI, byte per byte)
     --                                  py-IconExtract.exe (estrattore di icone)
     Backups|Bin|Documents|Downloads|    stesse cartelle vuote, con
       User\\Software_1, Software_2        Software_1 e Software_2
@@ -21,8 +21,8 @@ py-Launcher:
     ReadMe\\ wpp_info                    ReadMe\\README.md, README.en.md
     ReadMe\\ x-launcher_changelog        ReadMe\\CHANGELOG.md
     ReadMe\\ GPL-en.txt                  ReadMe\\LICENSE.txt (GPL v2)
-    ReadMe\\ license (winPenPack)        -- (non applicabile: py-Launcher e' solo GPL)
-    _source\\ *.au3, graphics\\           _source\\ py_launcher.py, py_iconextract.py,
+    ReadMe\\ license (winPenPack)        -- (non applicabile: py-Launch e' solo GPL)
+    _source\\ *.au3, graphics\\           _source\\ pylaunch.py, py_iconextract.py,
                                           BAT di build, icone, test
     _tutorials\\ manuali PDF             -- (manuali dell'originale, non ridistribuiti)
 """
@@ -54,10 +54,10 @@ README_FILES = {  # nome nello zip: file del repository
 }
 
 SOURCE_FILES = [
-    'py_launcher.py', 'build.bat', 'requirements-build.txt', 'version_info.txt',
+    'pylaunch.py', 'build.bat', 'requirements-build.txt', 'version_info.txt',
     'py_iconextract.py', 'build_iconextract.bat', 'version_info_iconextract.txt', 'build_app.py',
     'build_custom.bat', 'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
-    'tests/test_py_launcher.py', 'tests/test_py_iconextract.py', 'tests/test_custom_build.py',
+    'tests/test_pylaunch.py', 'tests/test_py_iconextract.py', 'tests/test_custom_build.py',
     'tests/test_extract_mar.py', 'tests/test_build_app.py',
     'tools/package_release.py',
 ]
@@ -89,14 +89,14 @@ def dirs_of(path):
 
 def default_ini():
     sys.path.insert(0, REPO)
-    import py_launcher
-    return py_launcher.DEFAULT_INI
+    import pylaunch
+    return pylaunch.DEFAULT_INI
 
 
 def build(version, exe, outdir):
     entries = []  # (nome nello zip, bytes oppure None per le cartelle)
-    entries.append(('py-Launcher.exe', open(exe, 'rb').read()))
-    entries.append(('py-Launcher.ini', default_ini()))
+    entries.append(('py-Launch.exe', open(exe, 'rb').read()))
+    entries.append(('py-Launch.ini', default_ini()))
     extractor = os.path.join(os.path.dirname(os.path.abspath(exe)), 'py-IconExtract.exe')
     if not os.path.isfile(extractor):
         raise SystemExit('py-IconExtract.exe non trovato: %s (eseguire build_iconextract.bat)' % extractor)
@@ -120,7 +120,7 @@ def build(version, exe, outdir):
     entries.sort(key=lambda e: e[0].lower())
 
     os.makedirs(outdir, exist_ok=True)
-    zpath = os.path.join(outdir, 'py-Launcher_%s.zip' % version)
+    zpath = os.path.join(outdir, 'py-Launch_%s.zip' % version)
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in entries:
             if data is None:  # cartella
@@ -137,7 +137,7 @@ def main():
         print(__doc__)
         return 2
     version = sys.argv[1]
-    exe = sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, 'dist', 'py-Launcher.exe')
+    exe = sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, 'dist', 'py-Launch.exe')
     outdir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(REPO, 'dist')
     print(build(version, exe, outdir))
     return 0

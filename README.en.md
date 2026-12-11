@@ -1,4 +1,4 @@
-# py-Launch 1.2.2
+# py-Launch 1.3
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
@@ -41,12 +41,12 @@ them.*
 The py-PortaPack launcher, a Python clone of X-Launcher 1.5.4 (*The Universal
 Launcher!*). · [Versione italiana](README.md)
 
-> **New name**: the project used to be called py-Launcher. For now the files
-> keep the old name (`py-Launcher.exe`, `py-Launcher.cfg`,
-> `py-Launcher_<version>.zip`), which will change in a future version.
+> **New name**: up to 1.2.2 the project was called py-Launcher. From 1.3 the
+> exe is `py-Launch.exe`; the `py-Launcher.cfg` files and the
+> `--py-launcher-config=` options of existing installs are still read.
 
 > **"Bytecoded" project**: the distributed executable contains **only Python
-> bytecode** (`.pyc`), not the source. `build.bat` compiles `py_launcher.py`
+> bytecode** (`.pyc`), not the source. `build.bat` compiles `pylaunch.py`
 > with PyInstaller into a single monolithic `.exe` that bundles the Python
 > interpreter and the program's bytecode.
 
@@ -88,8 +88,9 @@ The INI lookup order is:
 5. otherwise `<exe name>.ini` is created with the default options.
 
 Prefixes are case-insensitive. The first argument can also select an INI:
-`--py-launcher-config=file.ini` or `--x-launcher-config=file.ini`. The global
-configuration is `py-Launcher.cfg`, or `X-Launcher.cfg` if that is missing.
+`--py-launch-config=file.ini` (or `--py-launcher-config=` or
+`--x-launcher-config=`). The global configuration is `py-Launch.cfg`, or
+`py-Launcher.cfg` (1.2.x) or `X-Launcher.cfg` if that is missing.
 
 The INI syntax is **identical** to X-Launcher 1.5.4.
 
@@ -134,7 +135,7 @@ differently in three cases:
 
 Messages mention **py-PortaPack** instead of winPenPack: the notification
 balloon ("Software made portable with py-PortaPack Technology", linking to
-https://github.com/pyportapack/py-PortaPack) and the "py-PortaPack Java Installer"
+https://pyportapack.github.io/) and the "py-PortaPack Java Installer"
 title.
 
 ## What about Java?

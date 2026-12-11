@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Test di py-Launcher (solo libreria standard: python -m unittest)."""
+"""Test di py-Launch (solo libreria standard: python -m unittest)."""
 
 import os
 import shutil
@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-import py_launcher as pl  # noqa: E402
+import pylaunch as pl  # noqa: E402
 
 
 def make(path='C:\\Pack\\py-Test.exe', cmd=None):
@@ -129,8 +129,18 @@ class TestIniResolution(unittest.TestCase):
 
     def test_switches(self):
         self.assertTrue(pl.Launcher.is_config_switch('--py-launcher-config=a.ini'))
+        self.assertTrue(pl.Launcher.is_config_switch('--py-launch-config=a.ini'))
         self.assertTrue(pl.Launcher.is_config_switch('--X-Launcher-Config=a.ini'))
         self.assertFalse(pl.Launcher.is_config_switch('--other'))
+
+    def test_global_config(self):
+        # py-Launch.cfg, poi py-Launcher.cfg (1.2.x), poi X-Launcher.cfg, poi l'INI del programma
+        lz = self._l('py-A.exe')
+        lz.ScriptIni = os.path.join(self.d, 'py-A.ini')
+        self.assertEqual(lz.global_config(), lz.ScriptIni)
+        for name in ('X-Launcher.cfg', 'py-Launcher.cfg', 'py-Launch.cfg'):
+            open(os.path.join(self.d, name), 'w').close()
+            self.assertEqual(os.path.basename(lz.global_config()), name)
 
 
 class TestFileFunctions(unittest.TestCase):
@@ -245,7 +255,7 @@ class TestIntegration(unittest.TestCase):
         os.makedirs(os.path.join(self.d, 'Bin', 'App'))
         shutil.copy(os.path.join(os.environ['WINDIR'], 'System32', 'whoami.exe'),
                     os.path.join(self.d, 'Bin', 'App', 'PyLTestApp.exe'))
-        shutil.copy(os.path.join(ROOT, 'py_launcher.py'), os.path.join(self.d, 'py-Test.py'))
+        shutil.copy(os.path.join(ROOT, 'pylaunch.py'), os.path.join(self.d, 'py-Test.py'))
         ini = '\r\n'.join([
             '[Setup]', 'AppName=App',
             '[FileToRun]', 'PathToExe=$Bin$\\$AppName$\\PyLTestApp.exe', 'Parameters=/user',

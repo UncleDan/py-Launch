@@ -1,6 +1,6 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem  py-Launcher - compilazione in un unico .exe (bytecoded, PyInstaller)
+rem  py-Launch - compilazione in un unico .exe (bytecoded, PyInstaller)
 rem
 rem  Uso:
 rem    build.bat                      icona predefinita  icon\default.ico
@@ -27,7 +27,7 @@ if not exist "%ICON%" (
     exit /b 1
 )
 
-set "EXENAME=py-Launcher"
+set "EXENAME=py-Launch"
 if not "%~2"=="" set "EXENAME=%~n2"
 
 set "PY=py -3.14"
@@ -39,7 +39,7 @@ if defined PY_BUILD_PYTHON set "PY=%PY_BUILD_PYTHON%"
 )
 for /f "delims=" %%A in ('%PY% -c "import struct;print(struct.calcsize('P')*8)"') do set "BITS=%%A"
 if not "%BITS%"=="64" (
-    echo [ERRORE] Serve Python 3.14 a 64 bit: py-Launcher non supporta i 32 bit.
+    echo [ERRORE] Serve Python 3.14 a 64 bit: py-Launch non supporta i 32 bit.
     exit /b 1
 )
 echo Python: %PY%  ^(64 bit^)
@@ -63,7 +63,7 @@ echo Compilazione di %EXENAME%.exe con icona "%ICON%"...
 "%VENV%\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed --noupx ^
     --name "%EXENAME%" --icon "%ICON%" --version-file "%CD%\version_info.txt" ^
     --distpath "%CD%\dist" --workpath "%CD%\build" --specpath "%CD%\build" ^
-    py_launcher.py || exit /b 1
+    pylaunch.py || exit /b 1
 
 echo.
 echo Fatto: "%CD%\dist\%EXENAME%.exe"

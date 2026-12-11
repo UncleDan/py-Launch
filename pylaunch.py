@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 # ------------------------------------------------------------------------------
 #
-#                py-Launcher 1.2.2 - The Universal Launcher! (py-PenPack)
+#                py-Launch 1.3 - The Universal Launcher! (py-PortaPack)
 #
 # ------------------------------------------------------------------------------
 #
-#  Launcher di py-PenPack. Clone Python "vibe coded" di X-Launcher 1.5.4
+#  Launcher di py-PortaPack. Clone Python "vibe coded" di X-Launcher 1.5.4
 #  (winPenPack, AutoIt 3.2.12.1).
 #  Obiettivo: comportamento identico all'originale (stessi file scritti, stesse
 #  chiavi di registro, stesse variabili d'ambiente, stessa riga di comando
@@ -21,7 +21,7 @@
 #                                (http://www.winpenpack.com)
 #  Copyright originale ......... (c) 2005-2014 Danilo Leggieri and
 #                                winPenPack Development Team
-#  Clone Python ................ py-Launcher (https://github.com/UncleDan/py-Launcher)
+#  Clone Python ................ py-Launch (https://github.com/pyportapack/py-Launch)
 #  Licenza ..................... GNU General Public License v2 (come l'originale)
 #
 #  Ogni funzione porta nel commento il nome della funzione AutoIt da cui deriva
@@ -31,11 +31,12 @@
 #
 #  Differenze volute rispetto all'originale:
 #   - nomi INI doppi: "py-Nome.ini" (prioritario) e "X-Nome.ini";
-#   - parametro doppio: --py-launcher-config= e --x-launcher-config=;
+#   - parametro: --py-launch-config= (anche --py-launcher-config= e
+#     --x-launcher-config=);
 #   - variabile d'ambiente doppia: PYCONFIG (prioritaria) e XCONFIG;
-#   - configurazione globale doppia: py-Launcher.cfg (prioritario) e X-Launcher.cfg;
+#   - configurazione globale: py-Launch.cfg, poi py-Launcher.cfg e X-Launcher.cfg;
 #   - il download automatico di Java (JavaGet) e' disattivato, vedi _JavaGet();
-#   - i messaggi citano py-PenPack al posto di winPenPack (TrayTip, titolo
+#   - i messaggi citano py-PortaPack al posto di winPenPack (TrayTip, titolo
 #     del Java Installer).
 #
 # ------------------------------------------------------------------------------
@@ -53,7 +54,7 @@ import threading
 import time
 from ctypes import wintypes as wt
 
-PY_LAUNCHER_VERSION = '1.2.2'
+PY_LAUNCH_VERSION = '1.3'
 ORIGINAL_VERSION = '1.5.4'  # X-Launcher clonato
 AUTOIT_VERSION = '3.2.12.1'
 
@@ -1465,7 +1466,7 @@ class Tray:
             if self.visible:
                 return
             if not self.hwnd:
-                self.hwnd = u32.CreateWindowExW(0, 'STATIC', 'py-Launcher tray', 0, 0, 0, 0, 0,
+                self.hwnd = u32.CreateWindowExW(0, 'STATIC', 'py-Launch tray', 0, 0, 0, 0, 0,
                                                 None, None, k32.GetModuleHandleW(None), None)
             nid = self._nid()
             nid.uFlags = 0x2 | 0x4  # NIF_ICON | NIF_TIP
@@ -1592,7 +1593,7 @@ class Launcher:
                      'HomeName', 'BinName', 'LibName', 'DocName', 'BackupName', 'DownloadName',
                      'sJBak', 'iMsgBoxAnswer'):
             setattr(self, name, '')
-        self.sJGAppName = 'py-PenPack Java Installer'
+        self.sJGAppName = 'py-PortaPack Java Installer'
         # Il server non esiste piu': vedi _JavaGet().
         self.sJavaURL = 'http://www.winpenpack.com/main/request.php?956'  # URL dell'originale, non piu' attivo
         self.LocalAppData = RegRead('HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders', 'Local AppData')
@@ -2063,7 +2064,7 @@ class Launcher:
 
         A cosa serve Java in un launcher scritto in Python? A niente per il
         launcher stesso: serve ai programmi Java portatili lanciati da
-        py-Launcher (PathToExe=$Java$\\bin\\javaw.exe), che hanno bisogno di
+        py-Launch (PathToExe=$Java$\\bin\\javaw.exe), che hanno bisogno di
         un JRE. _JavaCheck sceglie il JRE piu' recente fra quello installato
         nel PC e quello del pacchetto ($Lib$\\Java) e lo espone come $Java$.
 
@@ -2333,7 +2334,7 @@ class Launcher:
     def _TrayTipOn(self, title, time_):
         tray = self._tray()
         tray.show()
-        tray.tip(title, 'Software made portable with py-PenPack Technology\r\nhttps://github.com/UncleDan/py-PenPack', 3, 1 + 16)
+        tray.tip(title, 'Software made portable with py-PortaPack Technology\r\nhttps://pyportapack.github.io/', 3, 1 + 16)
         # AdlibEnable("_TrayTipOff", $time)
         t = threading.Timer(max(au_number(time_), 0) / 1000.0, self._TrayTipOff)
         t.daemon = True
@@ -2818,7 +2819,7 @@ class Launcher:
 
     def resolve_script_ini(self):
         """$ScriptIni: variabile d'ambiente, altrimenti INI accanto all'exe.
-        Novita' py-Launcher: PYCONFIG prima di XCONFIG; per i nomi con
+        Novita' py-Launch: PYCONFIG prima di XCONFIG; per i nomi con
         prefisso py-/X- si cerca prima py-Nome.ini e poi X-Nome.ini. Se non
         esiste nessuno dei due si usa il nome dell'exe (verra' creato)."""
         for var in ('PYCONFIG', 'XCONFIG'):
@@ -2839,10 +2840,11 @@ class Launcher:
 
     @staticmethod
     def is_config_switch(arg: str) -> bool:
-        return bool(StringInStr(arg, '--py-launcher-config') or StringInStr(arg, '--x-launcher-config'))
+        return bool(StringInStr(arg, '--py-launch-config') or StringInStr(arg, '--py-launcher-config')
+                    or StringInStr(arg, '--x-launcher-config'))
 
     def global_config(self):
-        for name in ('py-Launcher.cfg', 'X-Launcher.cfg'):
+        for name in ('py-Launch.cfg', 'py-Launcher.cfg', 'X-Launcher.cfg'):
             cand = self.py_script_dir + '\\' + name
             if FileExists(cand):
                 return cand
@@ -3407,7 +3409,7 @@ def start_session_watcher(launcher: Launcher):
         wc.hInstance = k32.GetModuleHandleW(None)
         wc.lpszClassName = 'pyLauncherSessionWatcher'
         u32.RegisterClassW(ctypes.byref(wc))
-        hwnd = u32.CreateWindowExW(0, wc.lpszClassName, 'py-Launcher', 0, 0, 0, 0, 0, None, None,
+        hwnd = u32.CreateWindowExW(0, wc.lpszClassName, 'py-Launch', 0, 0, 0, 0, 0, None, None,
                                    wc.hInstance, None)
         if not hwnd:
             return

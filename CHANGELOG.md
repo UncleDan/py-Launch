@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3 (2026-12-11)
+
+- Nuovo nome: py-Launcher diventa **py-Launch**, launcher di **py-PortaPack**
+  (prima py-PenPack). Sito: https://pyportapack.github.io/
+- Il modulo è `pylaunch.py` (prima `py_launcher.py`), la costante della
+  versione `PY_LAUNCH_VERSION`; l'exe e l'INI predefinito sono `py-Launch.exe` e
+  `py-Launch.ini`, lo zip di release `py-Launch_<versione>.zip`.
+- Configurazione globale: `py-Launch.cfg`, poi `py-Launcher.cfg` (1.2.x), poi
+  `X-Launcher.cfg`. Nuovo parametro `--py-launch-config=`; `--py-launcher-config=`
+  e `--x-launcher-config=` restano validi.
+- build_app: il segno nella cartella del programma è
+  `py-PortaPack_build_app.txt`; quello vecchio (`py-PenPack_build_app.txt`) è
+  ancora riconosciuto, quindi i programmi già scaricati non vengono riscaricati.
+- Fumetto dell'area di notifica, intestazione degli INI generati, risorse
+  degli exe e Leggimi della cartella Bin citano py-PortaPack e il sito.
+  Negli zip dei sorgenti dei launcher la cartella è `py-Launch\` e la licenza
+  `py-Launch_license.txt`.
+
 ## 1.2.2 (2026-12-10)
 
 - Icone alternative con sfondo pieno in `alternative-icons\`

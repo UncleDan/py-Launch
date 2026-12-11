@@ -1,4 +1,4 @@
-# py-Launch 1.2.2
+# py-Launch 1.3
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
@@ -41,12 +41,12 @@ them.*
 Il launcher di py-PortaPack, clone Python di X-Launcher 1.5.4 (*The Universal
 Launcher!*). · [English version](README.en.md)
 
-> **Nuovo nome**: il progetto si chiamava py-Launcher. Per ora i file
-> mantengono il vecchio nome (`py-Launcher.exe`, `py-Launcher.cfg`,
-> `py-Launcher_<versione>.zip`), che cambierà in una prossima versione.
+> **Nuovo nome**: fino alla 1.2.2 il progetto si chiamava py-Launcher. Dalla
+> 1.3 l'exe è `py-Launch.exe`; i file `py-Launcher.cfg` e le opzioni
+> `--py-launcher-config=` delle installazioni esistenti vengono ancora letti.
 
 > **Progetto "bytecoded"**: l'eseguibile distribuito contiene **solo bytecode
-> Python** (`.pyc`), non il sorgente. `build.bat` compila `py_launcher.py` con
+> Python** (`.pyc`), non il sorgente. `build.bat` compila `pylaunch.py` con
 > PyInstaller in un unico `.exe` monolitico, che include l'interprete Python e
 > il bytecode del programma.
 
@@ -93,12 +93,12 @@ I punti 3 e 4 valgono quando l'exe si chiama `py-Nome.exe` oppure
 `X-Nome.exe`. I prefissi non distinguono maiuscole e minuscole: `py-`, `Py-`
 e `PY-` sono equivalenti.
 
-Il primo argomento può indicare un INI diverso: `--py-Launch-config=percorso.ini`
-oppure `--x-launcher-config=percorso.ini`. Senza `=`, crea l'INI predefinito
+Il primo argomento può indicare un INI diverso: `--py-launch-config=percorso.ini`
+(oppure `--py-launcher-config=` o `--x-launcher-config=`). Senza `=`, crea l'INI predefinito
 ed esce con codice 1, come l'originale.
 
 La configurazione comune viene letta da `py-Launch.cfg`, e se manca da
-`X-Launcher.cfg`, nella cartella dell'exe.
+`py-Launcher.cfg` (1.2.x) o da `X-Launcher.cfg`, nella cartella dell'exe.
 
 ### Sintassi dell'INI
 
@@ -145,7 +145,7 @@ scaricava il setup da un indirizzo del sito del progetto originale che non è pi
 quel formato di setup (con `unpack200`) non esiste più. Quando Java manca
 compare un avviso: il JRE va copiato a mano in `$Lib$\Java`. L'installazione
 da un setup già presente in `$Lib$\Java\setup` è rimasta. I dettagli sono nel
-commento di `_JavaGet()` in `py_launcher.py`.
+commento di `_JavaGet()` in `pylaunch.py`.
 
 ## Compilazione
 
@@ -237,7 +237,7 @@ I pacchetti pronti si scaricano da
 - JavaGet: il download è disattivato (vedi sopra).
 - I messaggi citano **py-PortaPack** al posto di winPenPack: il fumetto
   dell'area di notifica ("Software made portable with py-PortaPack
-  Technology", con il link a https://github.com/pyportapack/py-PortaPack) e il
+  Technology", con il link a https://pyportapack.github.io/) e il
   titolo "py-PortaPack Java Installer".
 - La finestra di splash usa GDI+, quindi accetta anche PNG oltre a
   JPG/BMP/GIF. Le dimensioni vengono calcolate con lo stesso algoritmo
