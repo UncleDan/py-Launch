@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build personalizzato di py-Launcher per un programma (come i launcher wPP).
+"""Build personalizzato di py-Launch per un programma (come i launcher wPP).
 
 Uso (di solito tramite build_custom.bat):
 
@@ -22,7 +22,7 @@ progetto ricompila soltanto.
 
 Crea due zip, come wPP: la distribuzione (launcher, INI, User, ReadMe e Bin
 con il programma o con un txt di istruzioni) e i sorgenti (*.source.zip:
-progetto e sorgenti di py-Launcher per ricompilare; icona e splash solo se
+progetto e sorgenti di py-Launch per ricompilare; icona e splash solo se
 liberi, FreeGraphics=true in build.ini).
 
 Opzioni:
@@ -30,7 +30,7 @@ Opzioni:
                    cartella dell'eseguibile)
   --icon N         usa l'icona N dell'eseguibile (predefinita 1)
   --projects DIR   dove creare i progetti (predefinita ..\\py-Software accanto a
-                   py-Launcher, se esiste, altrimenti launchers\\)
+                   py-Launch, se esiste, altrimenti launchers\\)
   --bin DIR        cartella del programma da mettere in Bin\\<AppName> nello zip
                    (con un eseguibile e' la sua cartella sotto Bin)
   --with-bin       include il programma nello zip: SOLO se la licenza permette
@@ -56,7 +56,7 @@ import zipfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
-import py_launcher as pl  # noqa: E402
+import pylaunch as pl  # noqa: E402
 import py_iconextract as ie  # noqa: E402
 import build_app as ba  # noqa: E402
 
@@ -104,15 +104,15 @@ BUILD_APP_DESC = 'prepara un programma da una ricetta'
 # Opzioni di build.ini della 1.1, sostituite da Download=true + [Download]
 OLD_TOOL_FLAGS = ('BuildMozilla', 'BuildLazarus')
 
-# Sorgenti di py-Launcher messi nello zip dei sorgenti di un launcher
+# Sorgenti di py-Launch messi nello zip dei sorgenti di un launcher
 # personalizzato: bastano (con Python) per ricompilarlo con build_custom.bat.
 LAUNCHER_SOURCES = [
-    'py_launcher.py', 'py_iconextract.py', 'build_app.py', 'build_custom.bat',
+    'pylaunch.py', 'py_iconextract.py', 'build_app.py', 'build_custom.bat',
     'requirements-build.txt',
     'tools/custom_build.py', 'tools/extract_mar.py', 'templates/bin_readme.txt',
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
-BIN_README = 'py-PenPack_Bin_readme.txt'
+BIN_README = 'py-PortaPack_Bin_readme.txt'
 DOWNLOADS = 'https://sourceforge.net/projects/py-penpack/files/'
 
 
@@ -186,8 +186,8 @@ def default_projects_dir():
 def ini_header(app, info, today):
     lines = [
         ';--------------------------------------------------------------------------------',
-        '; py-PenPack Project - py-Software collection',
-        '; py-Launcher %s - https://github.com/UncleDan/py-Launcher' % pl.PY_LAUNCHER_VERSION,
+        '; py-PortaPack Project - py-Software collection',
+        '; py-Launch %s - https://pyportapack.github.io/' % pl.PY_LAUNCH_VERSION,
         ';',
         '; Launcher released under the GNU General Public License v2.',
         '; Clone of X-Launcher 1.5.4 (c) Gabriele Tittonel and winPenPack Development Team',
@@ -202,7 +202,7 @@ def ini_header(app, info, today):
         'Soft.Author=' + info.get('CompanyName', ''),
         'Soft.Version=' + clean_version(info.get('ProductVersion') or info.get('FileVersion', '')),
         'Web=',
-        'Launcher=' + pl.PY_LAUNCHER_VERSION,
+        'Launcher=' + pl.PY_LAUNCH_VERSION,
         'System=',
         '',
         '[Group]',
@@ -321,9 +321,9 @@ def read_project(project):
     info['free_graphics'] = flag('FreeGraphics')
     old = [k for k in OLD_TOOL_FLAGS if flag(k)]
     if old:
-        raise BuildError('%s in "%s" non e\' piu\' supportato da py-Launcher %s: usa Download=true '
+        raise BuildError('%s in "%s" non e\' piu\' supportato da py-Launch %s: usa Download=true '
                          'e la ricetta [Download] (vedi CUSTOM_BUILD.md).'
-                         % ('/'.join(old), build_ini, pl.PY_LAUNCHER_VERSION))
+                         % ('/'.join(old), build_ini, pl.PY_LAUNCH_VERSION))
     info['download'] = flag('Download')
     info['recipe'] = None
     if info['download']:
@@ -345,8 +345,8 @@ def read_project(project):
 # --- Compilazione -------------------------------------------------------------
 
 def version_file_text(info):
-    return version_resource(info['name'], 'py-PenPack %s Launcher' % info['name'],
-                            'py-PenPack ' + info['name'], 'Ini Rev ' + info['revision'], pl.PY_LAUNCHER_VERSION)
+    return version_resource(info['name'], 'py-PortaPack %s Launcher' % info['name'],
+                            'py-PortaPack ' + info['name'], 'Ini Rev ' + info['revision'], pl.PY_LAUNCH_VERSION)
 
 
 def version_resource(name, description, product, product_version, file_version):
@@ -354,7 +354,7 @@ def version_resource(name, description, product, product_version, file_version):
     v = (v + [0, 0, 0, 0])[:4]
     s = lambda t: t.replace('\\', '\\\\').replace("'", "\\'")  # noqa: E731
     fields = [
-        ('CompanyName', 'py-PenPack'),
+        ('CompanyName', 'py-PortaPack'),
         ('FileDescription', description),
         ('FileVersion', '%d.%d.%d.%d' % tuple(v)),
         ('InternalName', name),
@@ -362,7 +362,7 @@ def version_resource(name, description, product, product_version, file_version):
         ('OriginalFilename', name + '.exe'),
         ('ProductName', product),
         ('ProductVersion', product_version),
-        ('Comments', 'py-Launcher %s - https://github.com/UncleDan/py-Launcher' % pl.PY_LAUNCHER_VERSION),
+        ('Comments', 'py-Launch %s - https://pyportapack.github.io/' % pl.PY_LAUNCH_VERSION),
     ]
     rows = ',\n'.join("        StringStruct('%s', '%s')" % (k, s(val)) for k, val in fields)
     return ('VSVersionInfo(\n  ffi=FixedFileInfo(filevers=(%d, %d, %d, %d), prodvers=(%d, %d, %d, %d),\n'
@@ -383,7 +383,7 @@ def compile_launcher(info, outdir):
     for key in ('splash', 'xdefault'):
         if os.path.isfile(info[key]):
             cmd += ['--add-data', info[key] + os.pathsep + 'custom']
-    cmd.append(os.path.join(REPO, 'py_launcher.py'))
+    cmd.append(os.path.join(REPO, 'pylaunch.py'))
     print('Compilazione di %s.exe...' % info['name'])
     if subprocess.run(cmd).returncode != 0:
         raise BuildError('Compilazione non riuscita.')
@@ -405,8 +405,8 @@ def build_tool_exe(tool=BUILD_APP, compile_ok=True):
     os.makedirs(work, exist_ok=True)
     vfile = os.path.join(work, 'version_info.txt')
     with open(vfile, 'w', encoding='utf-8') as f:
-        f.write(version_resource(tool, 'py-PenPack %s - %s' % (tool, BUILD_APP_DESC),
-                                 'py-PenPack ' + tool, mod.VERSION, mod.VERSION))
+        f.write(version_resource(tool, 'py-PortaPack %s - %s' % (tool, BUILD_APP_DESC),
+                                 'py-PortaPack ' + tool, mod.VERSION, mod.VERSION))
     cmd = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile', '--console', '--noupx',
            '--name', tool, '--icon', os.path.join(REPO, 'icon', 'default.ico'), '--version-file', vfile,
            '--distpath', outdir, '--workpath', work, '--specpath', work, '--paths', REPO, src]
@@ -441,8 +441,8 @@ def release_txt(info, with_bin, today):
     title = '%s %s [rev %s]' % (info['name'], info['soft_version'], info['revision'])
     lines = [
         '---------------------------------------------------------------------',
-        'py-PenPack Project - py-Software collection',
-        'https://github.com/UncleDan/py-Software',
+        'py-PortaPack Project - py-Software collection',
+        'https://pyportapack.github.io/',
         DOWNLOADS,
         '---------------------------------------------------------------------',
         '',
@@ -452,7 +452,7 @@ def release_txt(info, with_bin, today):
         'Original software Author: ' + info['soft_author'],
         'Original software Home: ' + info['web'],
         'Original software license: ' + info['license'],
-        'Launcher: py-Launcher %s (GNU General Public License v2)' % pl.PY_LAUNCHER_VERSION,
+        'Launcher: py-Launch %s (GNU General Public License v2)' % pl.PY_LAUNCH_VERSION,
         'Released on: ' + today,
         '=====================================================================',
         '',
@@ -530,7 +530,7 @@ def make_zip(info, exe, outdir, with_bin, program_dir, today, tool_exe=None):
             p = os.path.join(info['readme'], f)
             if os.path.isfile(p):
                 entries.append(('ReadMe/' + f, p))
-    entries.append(('ReadMe/py-Launcher_license.txt', os.path.join(REPO, 'LICENSE')))
+    entries.append(('ReadMe/py-Launch_license.txt', os.path.join(REPO, 'LICENSE')))
 
     path = os.path.join(outdir, zip_name(info, with_bin))
     write_zip(path, dirs, entries, texts)
@@ -552,7 +552,7 @@ def write_zip(path, dirs, entries, texts):
 # --- Zip dei sorgenti (come i *.source.zip di wPP) ------------------------------
 
 def source_zip_name(info):
-    return '%s_launcher_%s_rev%s.source.zip' % (info['name'], pl.PY_LAUNCHER_VERSION, info['revision'])
+    return '%s_launcher_%s_rev%s.source.zip' % (info['name'], pl.PY_LAUNCH_VERSION, info['revision'])
 
 
 def is_graphics(rel):
@@ -563,45 +563,45 @@ def source_release_txt(info, today):
     name = info['name']
     lines = [
         '---------------------------------------------------------------------',
-        'py-PenPack Project - py-Software collection',
-        'https://github.com/UncleDan/py-Software',
+        'py-PortaPack Project - py-Software collection',
+        'https://pyportapack.github.io/',
         DOWNLOADS,
         '---------------------------------------------------------------------',
         '',
         '=====================================================================',
         '%s - launcher source [rev %s]' % (name, info['revision']),
-        'Launcher: py-Launcher %s (GNU General Public License v2)' % pl.PY_LAUNCHER_VERSION,
+        'Launcher: py-Launch %s (GNU General Public License v2)' % pl.PY_LAUNCH_VERSION,
         'Released on: ' + today,
         '=====================================================================',
         '',
         'IT',
         'Sorgenti del launcher %s.exe: il progetto (%s\\) e i sorgenti di' % (name, name),
-        'py-Launcher (py-Launcher\\). Per ricompilarlo servono Windows 10/11 e',
+        'py-Launch (py-Launch\\). Per ricompilarlo servono Windows 10/11 e',
         'Python 3.14 a 64 bit:',
-        '  py-Launcher\\build_custom.bat %s\\' % name,
-        'Il programma non e\' incluso: vedi py-Launcher\\CUSTOM_BUILD.md.',
+        '  py-Launch\\build_custom.bat %s\\' % name,
+        'Il programma non e\' incluso: vedi py-Launch\\CUSTOM_BUILD.md.',
     ]
     if not info['free_graphics']:
         lines += [
             'Icona e splash del programma non sono inclusi perche\' non sono liberi:',
             'estrai l\'icona dal programma con',
-            '  python py-Launcher\\py_iconextract.py <programma.exe>',
+            '  python py-Launch\\py_iconextract.py <programma.exe>',
             'e salvala in %s\\graphics\\x-icon.ico (senza, si usa l\'icona standard).' % name,
         ]
     lines += [
         '',
         'EN',
         'Source of the %s.exe launcher: the project (%s\\) and the' % (name, name),
-        'py-Launcher source (py-Launcher\\). To rebuild it you need Windows 10/11',
+        'py-Launch source (py-Launch\\). To rebuild it you need Windows 10/11',
         'and 64-bit Python 3.14:',
-        '  py-Launcher\\build_custom.bat %s\\' % name,
-        'The program is not included: see py-Launcher\\CUSTOM_BUILD.en.md.',
+        '  py-Launch\\build_custom.bat %s\\' % name,
+        'The program is not included: see py-Launch\\CUSTOM_BUILD.en.md.',
     ]
     if not info['free_graphics']:
         lines += [
             'The program icon and splash are not included because they are not free:',
             'extract the icon from the program with',
-            '  python py-Launcher\\py_iconextract.py <program.exe>',
+            '  python py-Launch\\py_iconextract.py <program.exe>',
             'and save it as %s\\graphics\\x-icon.ico (otherwise the standard icon is used).' % name,
         ]
     lines.append('')
@@ -610,7 +610,7 @@ def source_release_txt(info, today):
 
 def make_source_zip(info, outdir, today):
     name = info['name']
-    dirs, entries = ['%s/' % name, 'py-Launcher/', 'ReadMe/'], []
+    dirs, entries = ['%s/' % name, 'py-Launch/', 'ReadMe/'], []
     for base, subdirs, files in os.walk(info['project']):
         subdirs[:] = sorted(d for d in subdirs if not d.startswith('.'))
         rel = os.path.relpath(base, info['project'])
@@ -624,8 +624,8 @@ def make_source_zip(info, outdir, today):
     for rel in LAUNCHER_SOURCES:
         src = os.path.join(REPO, *rel.split('/'))
         if not os.path.isfile(src):
-            raise BuildError('Sorgente di py-Launcher mancante: "%s".' % src)
-        entries.append(('py-Launcher/' + rel, src))
+            raise BuildError('Sorgente di py-Launch mancante: "%s".' % src)
+        entries.append(('py-Launch/' + rel, src))
     path = os.path.join(outdir, source_zip_name(info))
     write_zip(path, dirs, entries, {'ReadMe/release.txt': source_release_txt(info, today)})
     return path

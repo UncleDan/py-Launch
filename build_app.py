@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#            build_app 1.0.1 - prepara un programma da una ricetta (py-PenPack)
+#            build_app 1.0.1 - prepara un programma da una ricetta (py-PortaPack)
 # ==============================================================================
 """Scarica il programma dal sito ufficiale, ne verifica la firma digitale o
 l'hash e ne estrae i file nella cartella del programma (Bin\\<Nome>), senza
@@ -50,7 +50,7 @@ Opzioni:
   --force            riscarica anche se la versione e' gia' presente
   --no-pause         in caso di errore non attende Invio
 
-La versione installata e' scritta in Bin\\<Nome>\\py-PenPack_build_app.txt: se
+La versione installata e' scritta in Bin\\<Nome>\\py-PortaPack_build_app.txt: se
 coincide con la ricetta non viene scaricato nulla (riconosce anche le cartelle
 preparate da build_mozilla e build_lazarus).
 
@@ -76,12 +76,12 @@ import urllib.request
 import zipfile
 
 VERSION = '1.0.1'
-USER_AGENT = 'py-PenPack-build_app/' + VERSION
+USER_AGENT = 'py-PortaPack-build_app/' + VERSION
 RECIPE = 'build_app.ini'
 SECTION = 'Download'
-MARKER = 'py-PenPack_build_app.txt'
+MARKER = 'py-PortaPack_build_app.txt'
 # segni lasciati da build_mozilla/build_lazarus 1.1 (prima riga: nome dell'installer)
-OLD_MARKERS = ('py-PenPack_build_lazarus.txt',)
+OLD_MARKERS = ('py-PenPack_build_app.txt', 'py-PenPack_build_lazarus.txt')
 INNOEXTRACT_URL = 'https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip'
 INNOEXTRACT_SHA256 = '6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065'
 REQUIRED = ('version', 'url', 'extract', 'exe')

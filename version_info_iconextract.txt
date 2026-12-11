@@ -13,8 +13,8 @@ VSVersionInfo(
   kids=[
     StringFileInfo([
       StringTable('041004B0', [
-        StringStruct('CompanyName', 'py-PenPack'),
-        StringStruct('FileDescription', 'py-IconExtract - icon extractor (py-PenPack)'),
+        StringStruct('CompanyName', 'py-PortaPack'),
+        StringStruct('FileDescription', 'py-IconExtract - icon extractor (py-PortaPack)'),
         StringStruct('FileVersion', '1.0.0.0'),
         StringStruct('InternalName', 'py-IconExtract'),
         StringStruct('LegalCopyright', 'GNU General Public License v2'),

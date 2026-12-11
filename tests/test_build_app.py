@@ -207,6 +207,11 @@ class TestBuildApp(unittest.TestCase):
         write(os.path.join(self.dest, 'lazarus.exe'))
         write(os.path.join(self.dest, 'py-PenPack_build_lazarus.txt'), 'lazarus-4.8-fpc-3.2.2-win64\n')
         self.assertEqual(self.run_app(LAZARUS), 0)
+        # cartella di build_app 1.0.x (py-Launcher 1.2): segno con il vecchio nome
+        os.remove(os.path.join(self.dest, 'py-PenPack_build_lazarus.txt'))
+        write(os.path.join(self.dest, 'py-PenPack_build_app.txt'), 'lazarus-4.8-fpc-3.2.2-win64\n')
+        self.assertEqual(self.run_app(LAZARUS), 0)
+        self.assertFalse(os.path.exists(os.path.join(self.dest, ba.MARKER)))
         # cartella di build_mozilla 1.1 (senza segno): vale la versione dell'exe
         moz = os.path.join(self.d, 'Bin', 'Firefox')
         os.makedirs(moz)

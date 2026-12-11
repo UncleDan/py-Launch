@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(REPO, 'tools'))
 
 import custom_build as cb  # noqa: E402
 import py_iconextract as ie  # noqa: E402
-import py_launcher as pl  # noqa: E402
+import pylaunch as pl  # noqa: E402
 
 
 def write(path, data=b''):
@@ -106,7 +106,7 @@ class TestProject(unittest.TestCase):
         self.assertEqual(pl.IniRead(ini, 'Setup', 'AppName', ''), 'TestApp')
         self.assertEqual(pl.IniRead(ini, 'FileToRun', 'PathToExe', ''), r'$Bin$\$AppName$\sub\app.exe')
         self.assertEqual(pl.IniRead(ini, 'Version', 'Ini Revision', ''), '1')
-        self.assertEqual(pl.IniRead(ini, 'Version', 'Launcher', ''), pl.PY_LAUNCHER_VERSION)
+        self.assertEqual(pl.IniRead(ini, 'Version', 'Launcher', ''), pl.PY_LAUNCH_VERSION)
         self.assertEqual(pl.IniRead(ini, 'Version', 'Software', ''), cb.exe_strings(self.exe)['ProductName'])
         self.assertTrue(pl.IniRead(ini, 'Version', 'Soft.Version', ''))
         for key, val in cb.DRAFT_OPTIONS:
@@ -132,7 +132,7 @@ class TestProject(unittest.TestCase):
         self.assertTrue(z.endswith('_win64_rev1_launcher.zip'))
         names = zipfile.ZipFile(z).namelist()
         for n in ('py-TestApp.exe', 'py-TestApp.ini', 'User/TestApp/', 'Bin/TestApp/',
-                  'ReadMe/release.txt', 'ReadMe/py-Launcher_license.txt'):
+                  'ReadMe/release.txt', 'ReadMe/py-Launch_license.txt'):
             self.assertIn(n, names)
         # Bin vuota salvo il txt fisso con le istruzioni
         self.assertEqual([n for n in names if n.startswith('Bin/TestApp/') and not n.endswith('/')],
@@ -181,11 +181,11 @@ class TestProject(unittest.TestCase):
         self.clear_out()
         self.build(proj)
         z = self.source_zip()
-        self.assertEqual(os.path.basename(z), 'py-TestApp_launcher_%s_rev1.source.zip' % pl.PY_LAUNCHER_VERSION)
+        self.assertEqual(os.path.basename(z), 'py-TestApp_launcher_%s_rev1.source.zip' % pl.PY_LAUNCH_VERSION)
         names = zipfile.ZipFile(z).namelist()
         for n in ('py-TestApp/py-TestApp.ini', 'py-TestApp/build.ini', 'py-TestApp/files/x-default',
-                  'ReadMe/release.txt', 'py-Launcher/py_launcher.py', 'py-Launcher/build_custom.bat',
-                  'py-Launcher/tools/custom_build.py', 'py-Launcher/templates/bin_readme.txt'):
+                  'ReadMe/release.txt', 'py-Launch/pylaunch.py', 'py-Launch/build_custom.bat',
+                  'py-Launch/tools/custom_build.py', 'py-Launch/templates/bin_readme.txt'):
             self.assertIn(n, names)
         # FreeGraphics=false: icona e splash esclusi, con le istruzioni
         self.assertFalse([n for n in names if 'graphics' in n])
@@ -241,7 +241,7 @@ class TestProject(unittest.TestCase):
         self.assertIn('Lib\\TestApp\\build_app.exe', release)
         self.assertIn('downloads.sourceforge.net', release)
         self.assertIn('firma digitale', release)
-        self.assertIn('py-Launcher/build_app.py', zipfile.ZipFile(self.source_zip()).namelist())
+        self.assertIn('py-Launch/build_app.py', zipfile.ZipFile(self.source_zip()).namelist())
         # Soft.Version dell'INI presa dalla ricetta
         ini = os.path.join(proj, 'py-TestApp.ini')
         self.assertEqual(pl.IniRead(ini, 'Version', 'Soft.Version', ''), '4.8')

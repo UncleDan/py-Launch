@@ -1,11 +1,11 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem  py-Launcher - build personalizzato per un programma (come i launcher wPP)
+rem  py-Launch - build personalizzato per un programma (come i launcher wPP)
 rem
 rem  Uso:
 rem    build_custom.bat <programma.exe | cartella progetto> [opzioni]
 rem
-rem  Esempi (da Documents\GitHub\py-Launcher):
+rem  Esempi (da Documents\GitHub\py-Launch):
 rem    build_custom.bat C:\X\Bin\VideoLAN\vlc.exe     crea ..\py-Software\py-VideoLAN e compila
 rem    build_custom.bat ..\py-Software\py-VideoLAN\   ricompila un progetto esistente
 rem    build_custom.bat ..\py-Software\py-VideoLAN --with-bin --bin C:\X\Bin\VideoLAN
@@ -28,7 +28,7 @@ if defined PY_BUILD_PYTHON set "PY=%PY_BUILD_PYTHON%"
 )
 for /f "delims=" %%A in ('%PY% -c "import struct;print(struct.calcsize('P')*8)"') do set "BITS=%%A"
 if not "%BITS%"=="64" (
-    echo [ERRORE] Serve Python 3.14 a 64 bit: py-Launcher non supporta i 32 bit.
+    echo [ERRORE] Serve Python 3.14 a 64 bit: py-Launch non supporta i 32 bit.
     exit /b 1
 )
 

@@ -1,17 +1,17 @@
-# release.yml by Daniele Lolli (UncleDan) feat. Claude AI - py-Launcher
+# release.yml by Daniele Lolli (UncleDan) feat. Claude AI - py-Launch
 # Derivato da un workflow release.yml 1.3 precedente.
 #
 # Crea una release GitHub con lancio manuale (Actions → Release → Run workflow).
 # Regola:
 #   - titolo = primo titolo "# " del README (senza la versione finale, se c'è)
-#              + spazio + <prefisso><versione>      (es. "py-Launcher v1.0")
+#              + spazio + <prefisso><versione>      (es. "py-Launch v1.0")
 #   - tag    = <prefisso><versione>                  (es. v1.0)
 #   - testo  = README dalla prima riga non vuota dopo il titolo, fino alla fine
-#   - allegato = py-Launcher_<versione>.zip, con lo stesso contenuto dello zip
-#                originale X-Launcher_1.5.4.zip adattato a py-Launcher, più
+#   - allegato = py-Launch_<versione>.zip, con lo stesso contenuto dello zip
+#                originale X-Launcher_1.5.4.zip adattato a py-Launch, più
 #                l'estrattore py-IconExtract.exe (vedi tools/package_release.py)
 #
-# La versione deve coincidere con PY_LAUNCHER_VERSION in py_launcher.py e con
+# La versione deve coincidere con PY_LAUNCH_VERSION in pylaunch.py e con
 # ProductVersion in version_info.txt, e CHANGELOG.md deve avere "## <versione>":
 # così l'exe e la release non possono avere versioni diverse.
 # Prima compila ed esegue i test (build.bat), poi crea la release: se la
@@ -98,9 +98,9 @@ jobs:
           [ -f "$README_PATH" ] || { echo "::error::README non trovato: $README_PATH (ramo $RAMO)"; exit 1; }
 
           # la versione deve essere la stessa nel codice, nell'exe e nel changelog
-          V_PY="$(sed -n -E "s/^PY_LAUNCHER_VERSION = '([^']*)'.*/\1/p" py_launcher.py | tr -d '\r')"
+          V_PY="$(sed -n -E "s/^PY_LAUNCH_VERSION = '([^']*)'.*/\1/p" pylaunch.py | tr -d '\r')"
           V_EXE="$(sed -n -E "s/.*StringStruct\('ProductVersion', '([^']*)'\).*/\1/p" version_info.txt | tr -d '\r')"
-          [ "$V_PY" = "$VERSIONE" ] || { echo "::error::PY_LAUNCHER_VERSION in py_launcher.py è '$V_PY', non '$VERSIONE'"; exit 1; }
+          [ "$V_PY" = "$VERSIONE" ] || { echo "::error::PY_LAUNCH_VERSION in pylaunch.py è '$V_PY', non '$VERSIONE'"; exit 1; }
           [ "$V_EXE" = "$VERSIONE" ] || { echo "::error::ProductVersion in version_info.txt è '$V_EXE', non '$VERSIONE'"; exit 1; }
           grep -q -E "^## ${VERSIONE//./\\.}( |$)" CHANGELOG.md \
             || { echo "::error::CHANGELOG.md non ha la sezione '## $VERSIONE'"; exit 1; }
@@ -114,7 +114,7 @@ jobs:
           RIGA_TITOLO="$(grep -n -m1 -E '^# ' "$README_PATH" | cut -d: -f1 || true)"
           [ -n "$RIGA_TITOLO" ] || { echo "::error::Nessun titolo '# ' in $README_PATH"; exit 1; }
           TITOLO="$(sed -n "${RIGA_TITOLO}p" "$README_PATH" | sed -E 's/^# +//; s/\r$//; s/[[:space:]]+$//')"
-          TITOLO="${TITOLO% "$VERSIONE"}"   # "py-Launcher 1.0" -> "py-Launcher"
+          TITOLO="${TITOLO% "$VERSIONE"}"   # "py-Launch 1.0" -> "py-Launch"
           NOME="$TITOLO $TAG"
 
           # testo: dalla prima riga non vuota dopo il titolo fino alla fine
@@ -157,7 +157,7 @@ jobs:
           VERSIONE: ${{ steps.dati.outputs.versione }}
         run: |
           set -euo pipefail
-          ZIP="$(python tools/package_release.py "$VERSIONE" dist/py-Launcher.exe dist | tr -d '\r')"
+          ZIP="$(python tools/package_release.py "$VERSIONE" dist/py-Launch.exe dist | tr -d '\r')"
           [ -f "$ZIP" ] || { echo "::error::Zip non creato"; exit 1; }
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
           {

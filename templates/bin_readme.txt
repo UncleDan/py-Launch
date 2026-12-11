@@ -1,5 +1,5 @@
-py-PenPack - py-Software collection
-https://github.com/UncleDan/py-Software
+py-PortaPack - py-Software collection
+https://pyportapack.github.io/
 
 IT
 Questa cartella deve contenere il programma, che non e' incluso nel

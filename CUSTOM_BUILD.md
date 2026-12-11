@@ -145,7 +145,7 @@ RunFile=$Lib$\$AppName$\build_app.exe|--dest "$Bin$\$AppName$"
 FirstRun=true
 ```
 
-Quello che è stato estratto è scritto in `Bin\<Nome>\py-PenPack_build_app.txt`:
+Quello che è stato estratto è scritto in `Bin\<Nome>\py-PortaPack_build_app.txt`:
 se coincide con la ricetta `build_app` non fa nulla, quindi più copie del
 launcher (profili diversi) possono condividere `Bin\<Nome>\`. Per aggiornare
 basta cambiare `Version` in `build_app.ini` e rimettere `FirstRun=true`.
@@ -217,7 +217,7 @@ build_custom.bat ..\py-Software\py-Zen\
 
 Lo zip contiene **solo il launcher** per impostazione predefinita (nome che
 finisce con `_launcher.zip`). In `Bin\<Nome>\` c'è solo il file fisso
-`py-PenPack_Bin_readme.txt`, che spiega di copiare lì il programma; il percorso
+`py-PortaPack_Bin_readme.txt`, che spiega di copiare lì il programma; il percorso
 esatto dell'exe è in `ReadMe\release.txt`.
 
 Con `--with-bin` lo zip include anche il programma, come i pacchetti
@@ -264,7 +264,7 @@ Accanto alla distribuzione il BAT crea
 
 ```
 py-<Nome>\      il progetto (INI, build.ini, files\, ReadMe\, graphics\)
-py-Launcher\    i sorgenti di py-Launch che servono (build_custom.bat, …)
+py-Launch\    i sorgenti di py-Launch che servono (build_custom.bat, …)
 ReadMe\         release.txt con le istruzioni
 ```
 
