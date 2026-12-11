@@ -1,9 +1,9 @@
 # Crediti / Credits
 
-py-Launcher, il launcher di py-PenPack, è un clone Python "vibe coded" di
+py-Launch, il launcher di py-PortaPack, è un clone Python "vibe coded" di
 **X-Launcher 1.5.4**. Il merito del progetto originale va a queste persone.
 
-py-Launcher, the py-PenPack launcher, is a "vibe coded" Python clone of
+py-Launch, the py-PortaPack launcher, is a "vibe coded" Python clone of
 **X-Launcher 1.5.4**.
 The credit for the original project goes to these people.
 
@@ -45,6 +45,6 @@ X-Launcher and winPenPack Menu icons.
 
 ## Clone Python / Python clone
 
-- py-Launcher: https://github.com/UncleDan/py-Launcher
+- py-Launch: https://github.com/pyportapack/py-Launch
 - Codice scritto con l'assistenza di Claude (Anthropic) / Code written with
   the assistance of Claude (Anthropic).

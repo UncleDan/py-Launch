@@ -1,36 +1,36 @@
-# py-PenPack
+# py-PortaPack
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-PenPack"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/icon/default.svg" width="80" alt="py-PenPack"><br><b>py-PenPack</b></a><br>il menu dei programmi, clone Python del menu di winPenPack<br><i>the program menu, a Python clone of the winPenPack menu</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Launcher"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/verde_O.svg" width="80" alt="py-Launcher"><br><b>py-Launcher</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/UncleDan/py-Software"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/UncleDan/py-Launcher/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/icon/default.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, clone Python del menu di winPenPack<br><i>the portable suite and its menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-Launch"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-Software"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
+    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
   </tr>
 </table>
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
-sono compilati con py-Launcher, clone Python di X-Launcher 1.5.4; il menu
-py-PenPack, clone Python del menu di winPenPack, li raccoglie e li avvia.
+sono compilati con py-Launch, clone Python di X-Launcher 1.5.4;
+py-PortaPack Menu, clone Python del menu di winPenPack, li raccoglie e li avvia.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
-launchers are built with py-Launcher, a Python clone of X-Launcher 1.5.4; the
-py-PenPack menu, a Python clone of the winPenPack menu, gathers and starts
+launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
+py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
 them.*
 
-> py-Launcher e py-PenPack sono cloni Python indipendenti di X-Launcher e del
+> py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
 > [winPenPack](http://www.winpenpack.com/) (Danilo Leggieri, Gabriele
 > Tittonel, Roberto Bragaglia e winPenPack Development Team). Non sono prodotti
 > ufficiali di winPenPack. Codice scritto con l'assistenza di un'IA (Claude) e
 > verificato con test automatici.
 >
-> *py-Launcher and py-PenPack are independent Python clones of X-Launcher and
+> *py-Launch and py-PortaPack are independent Python clones of X-Launcher and
 > of the winPenPack menu (winPenPack Net Menu), based on the work of the
 > winPenPack project. They are not official winPenPack products. Code written
 > with the help of an AI (Claude) and checked with automated tests.*
@@ -52,7 +52,7 @@ con due zip per revisione:
 |---|---|
 | `py-<Nome>_<versione>_win64_rev<N>.zip` | launcher **con** il programma: estrai e avvia `py-<Nome>.exe` |
 | `py-<Nome>_<versione>_win64_rev<N>_launcher.zip` | **solo** il launcher: il programma non è ridistribuibile, scaricalo dal produttore e copialo in `Bin\<Nome>\` (istruzioni in `ReadMe\release.txt`). Alcuni programmi (per esempio Firefox, Thunderbird e Lazarus) vengono invece scaricati dal sito ufficiale al primo avvio: basta estrarre e avviare `py-<Nome>.exe` |
-| `py-<Nome>_launcher_<versione py-Launcher>_rev<N>.source.zip` | sorgenti del launcher, per ricompilarlo con Python |
+| `py-<Nome>_launcher_<versione py-Launch>_rev<N>.source.zip` | sorgenti del launcher, per ricompilarlo con Python |
 
 ### Lingua
 
@@ -62,7 +62,7 @@ include l'italiano: per esempio `py-WinSCP` contiene
 
 ### Licenze
 
-- py-Launcher è distribuito con licenza GNU GPL v2. Ogni programma incluso
+- py-Launch è distribuito con licenza GNU GPL v2. Ogni programma incluso
   mantiene la propria licenza, indicata in `ReadMe\release.txt`.
 
 ---
@@ -78,7 +78,7 @@ two zips per revision:
 |---|---|
 | `py-<Name>_<version>_win64_rev<N>.zip` | launcher **with** the program: extract and run `py-<Name>.exe` |
 | `py-<Name>_<version>_win64_rev<N>_launcher.zip` | launcher **only**: the program cannot be redistributed, download it from the vendor and copy it into `Bin\<Name>\` (instructions in `ReadMe\release.txt`). Some programs (for example Firefox, Thunderbird and Lazarus) are instead downloaded from the official site on first start: just extract and run `py-<Name>.exe` |
-| `py-<Name>_launcher_<py-Launcher version>_rev<N>.source.zip` | launcher source, to rebuild it with Python |
+| `py-<Name>_launcher_<py-Launch version>_rev<N>.source.zip` | launcher source, to rebuild it with Python |
 
 ### Language
 
@@ -87,5 +87,5 @@ Italian: for example `py-WinSCP` ships `Bin\WinSCP\Translations\WinSCP.it`.
 
 ### Licences
 
-- py-Launcher is released under the GNU GPL v2. Each included program keeps its
+- py-Launch is released under the GNU GPL v2. Each included program keeps its
   own licence, stated in `ReadMe\release.txt`.

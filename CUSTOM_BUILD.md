@@ -3,7 +3,7 @@
 [English version](CUSTOM_BUILD.en.md)
 
 `build_custom.bat` crea il launcher di un singolo programma, come facevano i
-launcher winPenPack (per esempio `X-VideoLAN.exe`): lo stesso py-Launcher,
+launcher winPenPack (per esempio `X-VideoLAN.exe`): lo stesso py-Launch,
 compilato con **l'icona del programma**, il suo **splash** e il suo **INI**, e
 con le proprietà dell'exe prese dall'INI (`ProductVersion` = `Ini Rev N`).
 
@@ -18,14 +18,14 @@ ReadMe\                release.txt, licenza del launcher, note del progetto
 ```
 
 Requisiti: gli stessi di `build.bat` (Windows 10/11 a 64 bit, Python 3.14 a
-64 bit). Si lancia da `Documents\GitHub\py-Launcher`; i percorsi relativi
+64 bit). Si lancia da `Documents\GitHub\py-Launch`; i percorsi relativi
 valgono rispetto alla cartella da cui lo lanci.
 
 ## 1. Preparare il programma in `Bin\<Nome>\`
 
 Il launcher cerca il programma in `Bin\<AppName>\` accanto a sé. Prima di tutto
 servono i file del programma in una cartella `…\Bin\<Nome>\`, per esempio
-`C:\py-PenPack-test\Bin\Zen\`. Il `<Nome>` diventa l'`AppName` e il nome del
+`C:\py-PortaPack-test\Bin\Zen\`. Il `<Nome>` diventa l'`AppName` e il nome del
 launcher (`py-Zen.exe`).
 
 ### Caso A: il produttore distribuisce uno zip (esempio: Zen Browser)
@@ -72,7 +72,7 @@ installata. 7-Zip non lo apre: usa `tools\extract_mar.py`, che lo estrae e
 decomprime i file:
 
 ```bat
-python tools\extract_mar.py windows.mar C:\py-PenPack-test\Bin\Zen
+python tools\extract_mar.py windows.mar C:\py-PortaPack-test\Bin\Zen
 ```
 
 `--list` elenca i file senza estrarli. Lo script non verifica la firma del
@@ -149,12 +149,12 @@ Quello che è stato estratto è scritto in `Bin\<Nome>\py-PenPack_build_app.txt`
 se coincide con la ricetta `build_app` non fa nulla, quindi più copie del
 launcher (profili diversi) possono condividere `Bin\<Nome>\`. Per aggiornare
 basta cambiare `Version` in `build_app.ini` e rimettere `FirstRun=true`.
-`build_app.exe` viene compilato da `build_app.py` (sorgente in py-Launcher).
+`build_app.exe` viene compilato da `build_app.py` (sorgente in py-Launch).
 Per preparare il progetto si può usare lo stesso strumento:
 
 ```bat
-python build_app.py --recipe ..\py-Software\py-Firefox\build.ini --dest C:\py-PenPack-test\Bin\Firefox
-build_custom.bat C:\py-PenPack-test\Bin\Firefox\firefox.exe
+python build_app.py --recipe ..\py-Software\py-Firefox\build.ini --dest C:\py-PortaPack-test\Bin\Firefox
+build_custom.bat C:\py-PortaPack-test\Bin\Firefox\firefox.exe
 ```
 
 Fino alla 1.1.1 c'erano `build_mozilla` e `build_lazarus`, con le opzioni
@@ -170,13 +170,13 @@ partire dall'INI winPenPack del programma, se esiste.
 ## 2. Creare il progetto e il launcher
 
 ```bat
-build_custom.bat C:\py-PenPack-test\Bin\Zen\zen.exe
+build_custom.bat C:\py-PortaPack-test\Bin\Zen\zen.exe
 ```
 
 Il BAT:
 
 1. crea la cartella progetto `..\py-Software\py-Zen\` (se `py-Software` è
-   accanto a `py-Launcher`, altrimenti `launchers\py-Zen\`):
+   accanto a `py-Launch`, altrimenti `launchers\py-Zen\`):
    ```
    py-Zen.ini              bozza: AppName, PathToExe, [Version] dai dati dell'exe
    graphics\x-icon.ico     icona principale dell'exe (estratta con py-IconExtract)
@@ -189,7 +189,7 @@ Il BAT:
 3. crea in `dist\custom` i due zip, come wPP:
    - la distribuzione `py-Zen_<versione>_win64_rev1_launcher.zip`
      (`…_rev1.zip` se include il programma);
-   - i sorgenti `py-Zen_launcher_<versione py-Launcher>_rev1.source.zip`
+   - i sorgenti `py-Zen_launcher_<versione py-Launch>_rev1.source.zip`
      (vedi punto 5).
 
 Se il progetto esiste già non viene toccato: il BAT ricompila soltanto.
@@ -224,8 +224,8 @@ Con `--with-bin` lo zip include anche il programma, come i pacchetti
 winPenPack:
 
 ```bat
-build_custom.bat C:\py-PenPack-test\Bin\VideoLAN\vlc.exe --with-bin
-build_custom.bat ..\py-Software\py-VideoLAN\ --bin C:\py-PenPack-test\Bin\VideoLAN
+build_custom.bat C:\py-PortaPack-test\Bin\VideoLAN\vlc.exe --with-bin
+build_custom.bat ..\py-Software\py-VideoLAN\ --bin C:\py-PortaPack-test\Bin\VideoLAN
 ```
 
 La scelta resta nel progetto, in `build.ini`:
@@ -259,12 +259,12 @@ licenza, indicazione del sorgente).
 ## 5. Zip dei sorgenti
 
 Accanto alla distribuzione il BAT crea
-`py-<Nome>_launcher_<versione py-Launcher>_rev<N>.source.zip`, come i
+`py-<Nome>_launcher_<versione py-Launch>_rev<N>.source.zip`, come i
 `*.source.zip` di wPP. Con quello e Python si ricompila il launcher:
 
 ```
 py-<Nome>\      il progetto (INI, build.ini, files\, ReadMe\, graphics\)
-py-Launcher\    i sorgenti di py-Launcher che servono (build_custom.bat, …)
+py-Launcher\    i sorgenti di py-Launch che servono (build_custom.bat, …)
 ReadMe\         release.txt con le istruzioni
 ```
 
@@ -273,7 +273,7 @@ il logo di un programma non libero (per esempio Chrome) di solito è un marchio
 registrato e non va ridistribuito. Senza icona, `release.txt` spiega come
 estrarla dal programma.
 
-I due zip sono pronti da pubblicare così come sono: i pacchetti di py-PenPack
+I due zip sono pronti da pubblicare così come sono: i pacchetti di py-PortaPack
 vanno su [SourceForge](https://sourceforge.net/projects/py-penpack/files/), in
 una cartella per programma (vedi sotto).
 
@@ -293,8 +293,8 @@ una cartella per programma (vedi sotto).
 ## Dove tenere i progetti
 
 I progetti vanno nel repository
-[py-Software](https://github.com/UncleDan/py-Software), clonato accanto a
-py-Launcher (`Documents\GitHub\py-Software`). Si versionano solo i file del
+[py-Software](https://github.com/pyportapack/py-Software), clonato accanto a
+py-Launch (`Documents\GitHub\py-Software`). Si versionano solo i file del
 progetto (INI, `graphics\`, `files\`, `ReadMe\`), **mai** il programma: `Bin\`
 resta fuori dal repository.
 
@@ -302,9 +302,9 @@ resta fuori dal repository.
 
 | Cosa | Dove |
 |---|---|
-| sorgenti di py-Launcher | GitHub, [py-Launcher](https://github.com/UncleDan/py-Launcher) |
-| progetti dei programmi | GitHub, [py-Software](https://github.com/UncleDan/py-Software) |
-| py-Launcher compilato | GitHub, [release di py-Launcher](https://github.com/UncleDan/py-Launcher/releases) |
+| sorgenti di py-Launch | GitHub, [py-Launch](https://github.com/pyportapack/py-Launch) |
+| progetti dei programmi | GitHub, [py-Software](https://github.com/pyportapack/py-Software) |
+| py-Launch compilato | GitHub, [release di py-Launch](https://github.com/pyportapack/py-Launch/releases) |
 | zip di distribuzione e dei sorgenti dei launcher | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
 
 Su SourceForge una cartella per programma (per esempio `py-VideoLAN/`), con i
