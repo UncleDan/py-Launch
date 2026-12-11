@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.1 (non ancora rilasciata)
+## 1.3.1 (2026-12-11)
 
 - build_custom: opzione `--no-source`, che non crea lo zip dei sorgenti. I
   sorgenti si ripubblicano solo se cambiano la versione di py-Launch o l'INI
