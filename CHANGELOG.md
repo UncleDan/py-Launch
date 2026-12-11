@@ -12,6 +12,10 @@
   di py-PortaPack), insieme a tutte le altre. Cambia anche l'icona di
   py-IconExtract.exe e quella usata da build_custom per i launcher senza
   `graphics\x-icon.ico`.
+- SourceForge: il progetto si chiama ora **py-portapack**
+  (https://sourceforge.net/projects/py-portapack/files/). Aggiornati i link nella
+  documentazione e quello scritto da build_custom nel file di release dei
+  pacchetti.
 
 ## 1.3 (2026-12-11)
 

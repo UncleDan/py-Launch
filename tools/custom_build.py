@@ -115,7 +115,7 @@ LAUNCHER_SOURCES = [
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
 BIN_README = 'py-PortaPack_Bin_readme.txt'
-DOWNLOADS = 'https://sourceforge.net/projects/py-penpack/files/'
+DOWNLOADS = 'https://sourceforge.net/projects/py-portapack/files/'
 
 
 class BuildError(Exception):

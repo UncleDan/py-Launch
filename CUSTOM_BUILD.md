@@ -279,7 +279,7 @@ registrato e non va ridistribuito. Senza icona, `release.txt` spiega come
 estrarla dal programma.
 
 I due zip sono pronti da pubblicare così come sono: i pacchetti di py-PortaPack
-vanno su [SourceForge](https://sourceforge.net/projects/py-penpack/files/), in
+vanno su [SourceForge](https://sourceforge.net/projects/py-portapack/files/), in
 una cartella per programma (vedi sotto).
 
 ## Opzioni
@@ -311,7 +311,7 @@ resta fuori dal repository.
 | sorgenti di py-Launch | GitHub, [py-Launch](https://github.com/pyportapack/py-Launch) |
 | progetti dei programmi | GitHub, [py-Software](https://github.com/pyportapack/py-Software) |
 | py-Launch compilato | GitHub, [release di py-Launch](https://github.com/pyportapack/py-Launch/releases) |
-| zip di distribuzione e dei sorgenti dei launcher | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
+| zip di distribuzione e dei sorgenti dei launcher | [SourceForge](https://sourceforge.net/projects/py-portapack/files/) |
 
 Su SourceForge una cartella per programma (per esempio `py-VideoLAN/`), con i
 due zip di ogni revisione. Il file

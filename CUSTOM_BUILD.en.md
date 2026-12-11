@@ -276,7 +276,7 @@ usually a registered trademark and must not be redistributed. Without the icon,
 `release.txt` explains how to extract it from the program.
 
 Both zips are ready to publish as they are: the py-PortaPack packages go to
-[SourceForge](https://sourceforge.net/projects/py-penpack/files/), one folder
+[SourceForge](https://sourceforge.net/projects/py-portapack/files/), one folder
 per program (see below).
 
 ## Options
@@ -307,7 +307,7 @@ the project files are versioned (INI, `graphics\`, `files\`, `ReadMe\`),
 | py-Launch sources | GitHub, [py-Launch](https://github.com/pyportapack/py-Launch) |
 | program projects | GitHub, [py-Software](https://github.com/pyportapack/py-Software) |
 | compiled py-Launch | GitHub, [py-Launch releases](https://github.com/pyportapack/py-Launch/releases) |
-| distribution and source zips of the launchers | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
+| distribution and source zips of the launchers | [SourceForge](https://sourceforge.net/projects/py-portapack/files/) |
 
 On SourceForge, one folder per program (for example `py-VideoLAN/`) holding
 the two zips of each revision. The file
