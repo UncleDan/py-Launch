@@ -268,6 +268,11 @@ py-Launch\    i sorgenti di py-Launch che servono (build_custom.bat, …)
 ReadMe\         release.txt con le istruzioni
 ```
 
+I sorgenti si ripubblicano solo quando cambiano la versione di py-Launch o
+l'INI (e quindi `Ini Revision`): sono le due cose che compaiono nel nome. Se
+cambia solo il programma incluso, usa `--no-source` e resta valido lo zip dei
+sorgenti già pubblicato.
+
 Il programma non c'è mai. Icona e splash ci sono solo con `FreeGraphics=true`:
 il logo di un programma non libero (per esempio Chrome) di solito è un marchio
 registrato e non va ridistribuito. Senza icona, `release.txt` spiega come
@@ -288,6 +293,7 @@ una cartella per programma (vedi sotto).
 | `--with-bin` | include il programma nello zip (e alla creazione lo ricorda in `build.ini`) |
 | `--no-bin` | non include il programma anche se `build.ini` dice `WithBin=true` |
 | `--no-zip` | crea solo exe e INI |
+| `--no-source` | non crea lo zip dei sorgenti |
 | `--out DIR` | cartella di uscita (predefinita `dist\custom`) |
 
 ## Dove tenere i progetti

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 (non ancora rilasciata)
+
+- build_custom: opzione `--no-source`, che non crea lo zip dei sorgenti. I
+  sorgenti si ripubblicano solo se cambiano la versione di py-Launch o l'INI
+  (quindi `Ini Revision`); se cambia solo il programma incluso vale lo zip dei
+  sorgenti già pubblicato, come faceva winPenPack.
+
 ## 1.3 (2026-12-11)
 
 - Nuovo nome: py-Launcher diventa **py-Launch**, launcher di **py-PortaPack**

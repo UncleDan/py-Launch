@@ -265,6 +265,11 @@ py-Launch\    the py-Launch sources needed (build_custom.bat, …)
 ReadMe\         release.txt with the instructions
 ```
 
+The sources are published again only when the py-Launch version or the INI
+(and so `Ini Revision`) changes: these are the two things in the name. If only
+the bundled program changes, use `--no-source` and the source zip already
+published stays valid.
+
 The program is never in it. Icon and splash are included only with
 `FreeGraphics=true`: the logo of a non-free program (for example Chrome) is
 usually a registered trademark and must not be redistributed. Without the icon,
@@ -285,6 +290,7 @@ per program (see below).
 | `--with-bin` | include the program in the zip (and, on creation, remember it in `build.ini`) |
 | `--no-bin` | do not include the program even if `build.ini` says `WithBin=true` |
 | `--no-zip` | create exe and INI only |
+| `--no-source` | do not create the source zip |
 | `--out DIR` | output folder (default `dist\custom`) |
 
 ## Where to keep projects

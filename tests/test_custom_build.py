@@ -172,6 +172,11 @@ class TestProject(unittest.TestCase):
         self.assertTrue(self.dist_zip().endswith('_launcher.zip'))
         self.assertEqual(self.build(proj), 1)  # WithBin=true ma manca --bin
 
+    def test_no_source(self):
+        self.assertEqual(self.build(self.exe, '--no-source'), 0)
+        self.dist_zip()
+        self.assertEqual(self.zips(True), [])
+
     def test_source_zip(self):
         self.build(self.exe)
         proj = os.path.join(self.projects, 'py-TestApp')

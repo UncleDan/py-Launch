@@ -11,7 +11,7 @@ rem    build_custom.bat ..\py-Software\py-VideoLAN\   ricompila un progetto esis
 rem    build_custom.bat ..\py-Software\py-VideoLAN --with-bin --bin C:\X\Bin\VideoLAN
 rem
 rem  Opzioni: --name NOME, --icon N, --projects DIR, --bin DIR, --with-bin,
-rem           --no-zip, --out DIR   (dettagli: CUSTOM_BUILD.md)
+rem           --no-zip, --no-source, --out DIR   (dettagli: CUSTOM_BUILD.md)
 rem
 rem  --with-bin mette il programma nello zip: SOLO se la licenza lo permette.
 rem
