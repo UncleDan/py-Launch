@@ -1,27 +1,29 @@
-# py-Launch 1.3
+# py-Launch 1.3.1
 
 <p align="center"><b>Programmi portatili per Windows 10/11 a 64 bit</b><br>
 <i>Portable programs for 64-bit Windows 10/11</i></p>
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/icon/default.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, clone Python del menu di winPenPack<br><i>the portable suite and its menu, a Python clone of the winPenPack menu</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-Launch"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://github.com/pyportapack/py-Software"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
-    <td align="center" valign="top" width="25%"><a href="https://sourceforge.net/projects/py-penpack/files/"><img src="https://raw.githubusercontent.com/pyportapack/py-Launch/main/alternative-icons/rosso_R.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-PortaPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/azzurro_py-PortaPack.svg" width="80" alt="py-PortaPack"><br><b>py-PortaPack</b></a><br>la suite portabile e il suo menu, clone Python del menu di winPenPack<br><i>the portable suite and its menu, a Python clone of the winPenPack menu</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Launch"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/verde_O.svg" width="80" alt="py-Launch"><br><b>py-Launch</b></a><br>il launcher che rende portatile un programma<br><i>the launcher that makes a program portable</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-Software"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/arancio_B.svg" width="80" alt="py-Software"><br><b>py-Software</b></a><br>i progetti dei launcher, uno per programma<br><i>launcher projects, one per program</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://github.com/pyportapack/py-MultiPack"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/blu_S.svg" width="80" alt="py-MultiPack"><br><b>py-MultiPack</b></a><br>avvia insieme più suite, con o senza unità virtuali<br><i>starts several suites together, with or without virtual drives</i></td>
+    <td align="center" valign="top" width="20%"><a href="https://sourceforge.net/projects/py-portapack/files/"><img src="https://raw.githubusercontent.com/pyportapack/py-PortaPack/main/alternative-icons/rosso_D.svg" width="80" alt="Download"><br><b>Download</b></a><br>i pacchetti pronti su SourceForge<br><i>ready-made packages on SourceForge</i></td>
   </tr>
 </table>
 
 Ogni programma si avvia da una sua cartella, anche su una chiavetta USB, e tiene
 lì impostazioni, profilo e dati, senza installazione. I launcher `py-<Nome>.exe`
 sono compilati con py-Launch, clone Python di X-Launcher 1.5.4;
-py-PortaPack Menu, clone Python del menu di winPenPack, li raccoglie e li avvia.
+py-PortaPack Menu, clone Python del menu di winPenPack, li raccoglie e li avvia;
+py-MultiPack avvia insieme più suite tenute una accanto all'altra.
 
 *Each program starts from its own folder, even on a USB stick, and keeps its
 settings, profile and data there, without installation. The `py-<Name>.exe`
 launchers are built with py-Launch, a Python clone of X-Launcher 1.5.4;
 py-PortaPack Menu, a Python clone of the winPenPack menu, gathers and starts
-them.*
+them; py-MultiPack starts several side-by-side suites together.*
 
 > py-Launch e py-PortaPack sono cloni Python indipendenti di X-Launcher e del
 > menu di winPenPack (winPenPack Net Menu), basati sul lavoro del progetto
@@ -163,9 +165,14 @@ build.bat pen                  :: alternative icon   alternative-icons\pen.ico
 build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
 ```
 
-`alternative-icons\` also holds color variants of the default icon
-(`<color>_<letter>`, for example `build.bat verde_B`), each with its `.svg` and
-a 16–256 px `.ico`. The `<color>_<letter>_pieno` variants have a solid
+The default icon is py-Launch's assigned color, a copy of
+`alternative-icons\verde_O`. `alternative-icons\` holds **all** the icons: the
+original light-blue drive engraved with "py", inspired by the
+X-Launcher/winPenPack one (`azzurro_py-PortaPack`, the py-PortaPack icon), the
+winPenPack `pen` and `xdrive` icons and its color variants (`<color>_<letter>`,
+for example `build.bat verde_B`), each with its `.svg` and a 16–256 px `.ico`.
+Project colors: py-PortaPack `azzurro_py-PortaPack`, py-Launch `verde_O`,
+py-Software `arancio_B`, py-MultiPack `blu_S`, downloads `rosso_D`. The `<color>_<letter>_pieno` variants have a solid
 rounded-corner background in that color, with the drive in faded gray.
 
 The BAT:
@@ -219,7 +226,7 @@ build_custom.bat C:\py-PortaPack-test\Bin\Zen\zen.exe
 How to get the program files (zip or installer), complete the project and when
 the program may be included: see [CUSTOM_BUILD.en.md](CUSTOM_BUILD.en.md).
 Ready-made packages can be downloaded from
-[SourceForge](https://sourceforge.net/projects/py-penpack/files/).
+[SourceForge](https://sourceforge.net/projects/py-portapack/files/).
 
 ## Future work
 

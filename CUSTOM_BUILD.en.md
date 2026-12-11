@@ -265,13 +265,18 @@ py-Launch\    the py-Launch sources needed (build_custom.bat, …)
 ReadMe\         release.txt with the instructions
 ```
 
+The sources are published again only when the py-Launch version or the INI
+(and so `Ini Revision`) changes: these are the two things in the name. If only
+the bundled program changes, use `--no-source` and the source zip already
+published stays valid.
+
 The program is never in it. Icon and splash are included only with
 `FreeGraphics=true`: the logo of a non-free program (for example Chrome) is
 usually a registered trademark and must not be redistributed. Without the icon,
 `release.txt` explains how to extract it from the program.
 
 Both zips are ready to publish as they are: the py-PortaPack packages go to
-[SourceForge](https://sourceforge.net/projects/py-penpack/files/), one folder
+[SourceForge](https://sourceforge.net/projects/py-portapack/files/), one folder
 per program (see below).
 
 ## Options
@@ -285,6 +290,7 @@ per program (see below).
 | `--with-bin` | include the program in the zip (and, on creation, remember it in `build.ini`) |
 | `--no-bin` | do not include the program even if `build.ini` says `WithBin=true` |
 | `--no-zip` | create exe and INI only |
+| `--no-source` | do not create the source zip |
 | `--out DIR` | output folder (default `dist\custom`) |
 
 ## Where to keep projects
@@ -301,7 +307,7 @@ the project files are versioned (INI, `graphics\`, `files\`, `ReadMe\`),
 | py-Launch sources | GitHub, [py-Launch](https://github.com/pyportapack/py-Launch) |
 | program projects | GitHub, [py-Software](https://github.com/pyportapack/py-Software) |
 | compiled py-Launch | GitHub, [py-Launch releases](https://github.com/pyportapack/py-Launch/releases) |
-| distribution and source zips of the launchers | [SourceForge](https://sourceforge.net/projects/py-penpack/files/) |
+| distribution and source zips of the launchers | [SourceForge](https://sourceforge.net/projects/py-portapack/files/) |
 
 On SourceForge, one folder per program (for example `py-VideoLAN/`) holding
 the two zips of each revision. The file

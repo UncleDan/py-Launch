@@ -38,6 +38,8 @@ Opzioni:
                    predefinito da WithBin in build.ini
   --no-bin         non include il programma anche se build.ini dice WithBin=true
   --no-zip         crea solo exe e INI
+  --no-source      non crea lo zip dei sorgenti (se launcher e INI non sono
+                   cambiati vale quello gia' pubblicato)
   --no-compile     non compila (prepara solo il progetto e lo zip, per i test)
   --out DIR        cartella di uscita (predefinita dist\\custom)
 """
@@ -113,7 +115,7 @@ LAUNCHER_SOURCES = [
     'icon/default.ico', 'CUSTOM_BUILD.md', 'CUSTOM_BUILD.en.md', 'LICENSE',
 ]
 BIN_README = 'py-PortaPack_Bin_readme.txt'
-DOWNLOADS = 'https://sourceforge.net/projects/py-penpack/files/'
+DOWNLOADS = 'https://sourceforge.net/projects/py-portapack/files/'
 
 
 class BuildError(Exception):
@@ -664,7 +666,8 @@ def run(args):
                   'di ridistribuire il programma.')
         tool = build_app_exe(not args.no_compile) if info['download'] and not with_bin else None
         print('Zip: "%s"' % make_zip(info, exe, outdir, with_bin, program_dir, today, tool))
-        print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
+        if not args.no_source:
+            print('Sorgenti: "%s"' % make_source_zip(info, outdir, today))
     return 0
 
 
@@ -680,6 +683,7 @@ def parse(argv):
     b.add_argument('--with-bin', action='store_true')
     b.add_argument('--no-bin', action='store_true')
     p.add_argument('--no-zip', action='store_true')
+    p.add_argument('--no-source', action='store_true')
     p.add_argument('--no-compile', action='store_true')
     p.add_argument('--out')
     return p.parse_args(argv)

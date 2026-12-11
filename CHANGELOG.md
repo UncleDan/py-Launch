@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.1 (2026-12-11)
+
+- build_custom: opzione `--no-source`, che non crea lo zip dei sorgenti. I
+  sorgenti si ripubblicano solo se cambiano la versione di py-Launch o l'INI
+  (quindi `Ini Revision`); se cambia solo il programma incluso vale lo zip dei
+  sorgenti già pubblicato, come faceva winPenPack.
+- Icone, codice colori dei progetti: l'icona predefinita `icon\default.svg/.ico`
+  diventa una copia di `verde_O`, il colore di py-Launch. La chiavetta azzurra
+  originale resta in `alternative-icons\` come `azzurro_py-PortaPack` (l'icona
+  di py-PortaPack), insieme a tutte le altre. Cambia anche l'icona di
+  py-IconExtract.exe e quella usata da build_custom per i launcher senza
+  `graphics\x-icon.ico`.
+- SourceForge: il progetto si chiama ora **py-portapack**
+  (https://sourceforge.net/projects/py-portapack/files/). Aggiornati i link nella
+  documentazione e quello scritto da build_custom nel file di release dei
+  pacchetti.
+
 ## 1.3 (2026-12-11)
 
 - Nuovo nome: py-Launcher diventa **py-Launch**, launcher di **py-PortaPack**
