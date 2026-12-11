@@ -14,3 +14,6 @@ alternative-icons/*
 !alternative-icons/*_[A-Z].ico
 !alternative-icons/*_[A-Z]_pieno.svg
 !alternative-icons/*_[A-Z]_pieno.ico
+# la chiavetta azzurra originale, icona di py-PortaPack
+!alternative-icons/azzurro_py-PortaPack.svg
+!alternative-icons/azzurro_py-PortaPack.ico

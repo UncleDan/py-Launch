@@ -169,13 +169,17 @@ Cosa fa il BAT:
 
 ### Icone
 
-- `icon\default.ico` è l'icona predefinita: una chiavetta USB con "py" inciso,
-  ispirata a quella di X-Launcher/winPenPack. È generata da `icon\default.svg`
-  (16, 24, 32, 48, 64, 128 e 256 px).
-- `alternative-icons\` contiene le icone selezionabili da riga di comando con
-  `build.bat NomeIcona`: le icone winPenPack `pen` e `xdrive` e le varianti
-  colore di `icon\default.svg` (`<colore>_<lettera>`, per esempio
-  `build.bat verde_B`), ognuna con il suo `.svg` e il `.ico` da 16 a 256 px.
+- `icon\default.ico` è l'icona predefinita, il colore assegnato a py-Launch:
+  una copia di `alternative-icons\verde_O` (16, 24, 32, 48, 64, 128 e 256 px).
+- `alternative-icons\` contiene **tutte** le icone, selezionabili da riga di
+  comando con `build.bat NomeIcona`: la chiavetta azzurra originale con "py"
+  inciso, ispirata a quella di X-Launcher/winPenPack (`azzurro_py-PortaPack`,
+  l'icona di py-PortaPack), le icone winPenPack `pen` e `xdrive` e le sue
+  varianti colore (`<colore>_<lettera>`, per esempio `build.bat verde_B`),
+  ognuna con il suo `.svg` e il `.ico` da 16 a 256 px.
+- Colori dei progetti: py-PortaPack `azzurro_py-PortaPack`, py-Launch
+  `verde_O`, py-Software `arancio_B`, py-MultiPack `blu_S`, download
+  `rosso_D`.
   Le varianti `<colore>_<lettera>_pieno` hanno invece lo sfondo pieno del
   colore, con angoli arrotondati, e la chiavetta in grigio sbiadito.
 

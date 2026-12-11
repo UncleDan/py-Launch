@@ -163,9 +163,14 @@ build.bat pen                  :: alternative icon   alternative-icons\pen.ico
 build.bat pen py-Firefox       :: creates dist\py-Firefox.exe with the pen icon
 ```
 
-`alternative-icons\` also holds color variants of the default icon
-(`<color>_<letter>`, for example `build.bat verde_B`), each with its `.svg` and
-a 16–256 px `.ico`. The `<color>_<letter>_pieno` variants have a solid
+The default icon is py-Launch's assigned color, a copy of
+`alternative-icons\verde_O`. `alternative-icons\` holds **all** the icons: the
+original light-blue drive engraved with "py", inspired by the
+X-Launcher/winPenPack one (`azzurro_py-PortaPack`, the py-PortaPack icon), the
+winPenPack `pen` and `xdrive` icons and its color variants (`<color>_<letter>`,
+for example `build.bat verde_B`), each with its `.svg` and a 16–256 px `.ico`.
+Project colors: py-PortaPack `azzurro_py-PortaPack`, py-Launch `verde_O`,
+py-Software `arancio_B`, py-MultiPack `blu_S`, downloads `rosso_D`. The `<color>_<letter>_pieno` variants have a solid
 rounded-corner background in that color, with the drive in faded gray.
 
 The BAT:
